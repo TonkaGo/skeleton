@@ -22,6 +22,10 @@ TONKAGO_USER_PASSWORD=... go run ./cmd/tonkago user create admin admin@example.t
 go run ./cmd/tonkago serve
 ```
 
+Private module auth (once per machine): `gh auth setup-git` and a
+`~/.netrc` entry (machine github.com, login <github-user>, password
+<gh-token>), plus `GOPRIVATE=github.com/tonkago/*,github.com/TonkaGo/*`.
+
 Working on the core at the same time? Uncomment the `replace` line in
 `go.mod` and point it at your local core checkout — every core edit
 takes effect immediately. Publishing a change: tag a new core version,
