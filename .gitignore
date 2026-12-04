@@ -1,0 +1,5 @@
+.env
+var/*
+!var/.gitkeep
+public/*
+!public/.gitkeep
