@@ -1,0 +1,34 @@
+name: tonkago-project
+services:
+  postgres:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_DB: tonkago
+      POSTGRES_USER: tonkago
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tonkago}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tonkago -d tonkago"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  tonkago:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      TONKAGO_DATABASE_URL: postgres://tonkago:tonkago@postgres:5432/tonkago?sslmode=disable
+      TONKAGO_BIND_ADDR: 0.0.0.0:8080
+    ports:
+      - "${TONKAGO_PORT:-8080}:8080"
+    volumes:
+      # Live editing: templates, bricks and the data dir stay on the host.
+      - ./templates:/app/templates
+      - ./var:/app/var
+      - ./public:/app/public
+    restart: unless-stopped
+volumes:
+  postgres-data:
