@@ -55,4 +55,6 @@ set its ID as `TONKAGO_NEWSLETTER_CONFIRM_DOCUMENT_ID` in the project
 environment, and configure the site's main domain and SMTP. The confirmation
 link is inserted as `.Data.ConfirmationURL`; preview does not submit forms.
 Use Mailpit and synthetic addresses for local tests. The newsletter queue and
-bulk delivery are not implemented yet.
+personalized snapshot builder are prepared but are not yet connected to the
+Studio or automatic bulk delivery. The optional newsletter example link uses
+`.Data.UnsubscribeURL`.
