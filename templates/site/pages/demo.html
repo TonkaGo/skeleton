@@ -1,0 +1,30 @@
+{{ define "content" }}
+{{/* Demo-Seite: jede Basis-Editable plus Bricks in zwei Areas. */}}
+{{ if .Doc.Editmode }}
+<div class="admin-settings">Karten-Stil: {{ .Doc.Select "card_style" (dict "store" (slice (slice "light" "Helle Karten") (slice "dark" "Dunkle Karten")) "defaultValue" "light") }}</div>
+{{ end }}
+<section class="roast-hero{{ if eq (.Doc.Value "card_style") "dark" }} roast-hero--dark{{ end }}">
+  <span class="roast-kicker">{{ .Doc.Input "kicker" (dict "placeholder" "Kicker …") }}</span>
+  <h1>{{ .Doc.Input "headline" (dict "placeholder" "Überschrift …") }}</h1>
+  <p class="roast-sub">{{ .Doc.Textarea "intro" (dict "placeholder" "Kurzer Intro-Text …") }}</p>
+  <div class="roast-cta">
+    {{ .Doc.Link "cta_link" (dict "class" "roast-cta") }}
+  </div>
+  {{ .Doc.Image "hero_image" (dict "thumbnail" "teaser" "title" "Bild hierher ziehen") }}
+</section>
+
+<section class="roast-section{{ if eq (.Doc.Value "card_style") "dark" }} roast-section--dark{{ end }}">
+  <h2>Unsere Geschichte</h2>
+  {{ .Doc.Wysiwyg "story" (dict "placeholder" "Fließtext mit Formatierungen …") }}
+</section>
+
+<div class="two-col">
+  <div>{{ .Doc.Area "main" }}</div>
+  <div>
+    <div class="roast-note">
+      {{ .Doc.Textarea "sidebar_note" (dict "placeholder" "Notiz für die Seitenleiste …") }}
+    </div>
+    {{ .Doc.Area "sidebar" }}
+  </div>
+</div>
+{{ end }}
