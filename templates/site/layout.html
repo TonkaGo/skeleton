@@ -1,33 +1,40 @@
 <!doctype html>
-<html lang="{{ .Document.Language }}">
+<html lang="{{ if .Document.Language }}{{ .Document.Language }}{{ else }}de{{ end }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ if .Document.Title }}{{ .Document.Title }}{{ else }}{{ .Document.NavName }} — TonkaGo{{ end }}</title>
+  <title>{{ if .Document.Title }}{{ .Document.Title }}{{ else }}{{ .Document.NavName }} — {{ .SiteName }}{{ end }}</title>
   <!-- Site-CSS: vollständig vom CMS getrennt (TonkaGo-Studio bringt sein eigenes Bundle mit). -->
+  <!-- Farbwelt: aus dem TonkaGo-Logo (Espresso #6e4522, Karamell #b86828, Amber #e09040). -->
   <style>
     :root {
-      --site-bg: #faf9f7;
-      --site-surface: #ffffff;
-      --site-ink: #23282d;
-      --site-muted: #6f6f6f;
-      --site-accent: #0e7c7b;
-      --site-accent-dark: #0a5c5b;
-      --site-line: #e4e0d8;
-      --site-radius: 10px;
-      --site-shadow: 0 2px 10px rgb(35 40 45 / 7%);
+      --site-bg: #faf6f0;
+      --site-surface: #fffdf9;
+      --site-surface-dark: #3d2a1a;
+      --site-ink: #33241a;
+      --site-muted: #8a7a6c;
+      --site-brand: #6e4522;
+      --site-accent: #b86828;
+      --site-accent-dark: #8f4f1d;
+      --site-accent-light: #e09040;
+      --site-cream: #f3e7d8;
+      --site-line: #e6d9c8;
+      --site-radius: 12px;
+      --site-shadow: 0 2px 14px rgb(110 69 34 / 10%);
+      --site-font-display: Georgia, "Times New Roman", serif;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--site-bg); color: var(--site-ink); font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; }
-    a { color: var(--site-accent); }
+    body { margin: 0; background: var(--site-bg); color: var(--site-ink); font-family: system-ui, -apple-system, sans-serif; line-height: 1.65; }
+    a { color: var(--site-accent-dark); }
+    h1, h2, h3 { font-family: var(--site-font-display); letter-spacing: -0.01em; }
 
-    .site-header { background: var(--site-surface); border-bottom: 1px solid var(--site-line); box-shadow: var(--site-shadow); }
-    .site-header-inner { max-width: 64rem; margin: 0 auto; padding: 0.9rem 1.5rem; display: flex; align-items: center; gap: 2rem; }
-    .site-brand { font-size: 1.3rem; font-weight: 800; color: var(--site-accent); letter-spacing: -0.02em; }
+    .site-header { background: var(--site-surface); border-bottom: 3px solid var(--site-accent); box-shadow: var(--site-shadow); }
+    .site-header-inner { max-width: 66rem; margin: 0 auto; padding: 1rem 1.5rem; display: flex; align-items: center; gap: 2rem; }
+    .site-brand { font-family: var(--site-font-display); font-size: 1.45rem; font-weight: 700; color: var(--site-brand); letter-spacing: -0.02em; }
+    .site-brand small { display: block; font-family: system-ui, sans-serif; font-size: 0.68rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.18em; color: var(--site-muted); }
     .site-nav { display: flex; gap: 1.25rem; margin-left: auto; }
     .site-nav a { color: var(--site-ink); text-decoration: none; font-weight: 500; padding: 0.3rem 0.2rem; border-bottom: 2px solid transparent; }
-    .site-nav a:hover { color: var(--site-accent); border-bottom-color: var(--site-accent); }
-    .site-nav a.active { color: var(--site-accent); border-bottom-color: var(--site-accent); }
+    .site-nav a:hover, .site-nav a.active { color: var(--site-accent-dark); border-bottom-color: var(--site-accent); }
     .site-nav ul, .site-nav li { list-style: none; margin: 0; padding: 0; }
     .site-nav .site-nav-sub { display: none; position: absolute; background: var(--site-surface); border: 1px solid var(--site-line); border-radius: var(--site-radius); box-shadow: var(--site-shadow); min-width: 12rem; z-index: 20; }
     .site-nav li.site-nav-item { position: relative; }
@@ -35,27 +42,48 @@
     .site-nav .site-nav-sub a { display: block; padding: 0.4rem 0.9rem; border-bottom: none; font-size: 0.95rem; }
     .site-nav .site-nav-group > span { cursor: default; font-weight: 600; padding: 0.3rem 0.2rem; display: inline-block; }
 
-    .site-main { max-width: 64rem; margin: 0 auto; padding: 2rem 1.5rem 3rem; }
-    .page-hero { background: linear-gradient(135deg, var(--site-accent), var(--site-accent-dark)); color: #fff; border-radius: var(--site-radius); padding: 2.5rem 2rem; margin-bottom: 1.5rem; }
-    .page-hero h1 { margin: 0; font-size: 2rem; letter-spacing: -0.02em; }
+    .site-main { max-width: 66rem; margin: 0 auto; padding: 2.5rem 1.5rem 3rem; }
+
+    /* Demo-Template-Bausteine */
+    .roast-hero { background: linear-gradient(140deg, var(--site-brand) 0%, var(--site-accent-dark) 55%, var(--site-accent) 100%); color: #fff; border-radius: var(--site-radius); padding: 3rem 2.5rem; margin-bottom: 2rem; box-shadow: var(--site-shadow); }
+    .roast-hero .roast-kicker { text-transform: uppercase; letter-spacing: 0.22em; font-size: 0.75rem; color: var(--site-accent-light); font-weight: 600; }
+    .roast-hero h1 { margin: 0.35rem 0 0.75rem; font-size: 2.4rem; line-height: 1.15; }
+    .roast-hero .roast-sub { color: var(--site-cream); max-width: 40rem; white-space: pre-line; }
+    .roast-hero .roast-cta { margin-top: 1.25rem; display: inline-block; background: var(--site-accent-light); color: #33241a; font-weight: 700; padding: 0.65rem 1.4rem; border-radius: 999px; text-decoration: none; }
+    .roast-hero .roast-cta:hover { background: #fff; }
+    .roast-hero .roast-figure { margin: 1.5rem 0 0; }
+    .roast-hero .roast-figure img { width: 100%; border-radius: var(--site-radius); display: block; box-shadow: 0 8px 24px rgb(0 0 0 / 25%); }
+    .roast-hero figcaption { font-size: 0.85rem; color: var(--site-cream); margin-top: 0.5rem; }
+
+    .roast-section { background: var(--site-surface); border: 1px solid var(--site-line); border-radius: var(--site-radius); padding: 1.75rem 2rem; margin-bottom: 1.5rem; box-shadow: var(--site-shadow); }
+    .roast-section--dark { background: var(--site-surface-dark); color: var(--site-cream); border-color: var(--site-brand); }
+    .roast-section--dark a { color: var(--site-accent-light); }
+    .roast-section h2 { margin-top: 0; color: var(--site-brand); }
+    .roast-section--dark h2 { color: var(--site-accent-light); }
+
+    .two-col { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.5rem; align-items: start; }
+    .roast-note { background: var(--site-cream); border-left: 4px solid var(--site-accent); border-radius: 0 var(--site-radius) var(--site-radius) 0; padding: 1rem 1.25rem; }
 
     .tonkago-area { margin: 0; }
-    .tonkago-brick { margin: 0; }
     .tonkago-empty { color: var(--site-muted); font-style: italic; }
-    .tonkago-brick h2 { margin: 0.2rem 0; letter-spacing: -0.01em; }
+    .tonkago-gallery { display: flex; flex-wrap: wrap; gap: 10px; }
+    .tonkago-gallery img { border-radius: 8px; box-shadow: var(--site-shadow); }
 
-    .two-col { display: grid; grid-template-columns: 2fr 1fr; gap: 1.25rem; align-items: start; }
-    .two-col--gray { background: var(--site-surface); border-radius: var(--site-radius); padding: 1rem; }
+    .site-footer { background: var(--site-surface-dark); color: #d8c9ba; margin-top: 3rem; border-top: 4px solid var(--site-accent); }
+    .site-footer-inner { max-width: 66rem; margin: 0 auto; padding: 2rem 1.5rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .site-footer a { color: var(--site-accent-light); }
 
-    .site-footer { background: #23282d; color: #cfcbc4; margin-top: 3rem; }
-    .site-footer-inner { max-width: 64rem; margin: 0 auto; padding: 2rem 1.5rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-    .site-footer a { color: #9fd0cf; }
+    @media (max-width: 720px) {
+      .two-col { grid-template-columns: 1fr; }
+      .site-header-inner { flex-wrap: wrap; }
+      .roast-hero { padding: 2rem 1.25rem; }
+    }
   </style>
 </head>
 <body>
   <header class="site-header">
     <div class="site-header-inner">
-      <span class="site-brand">TonkaGo</span>
+      <span class="site-brand">Tonka-Rösterei<small>Demo-Theme für TonkaGo</small></span>
       <nav class="site-nav">
         <ul>
           {{ template "nav-items" .Navigation }}
@@ -69,7 +97,7 @@
   <footer class="site-footer">
     <div class="site-footer-inner">
       <span>© {{ .Year }} {{ .SiteName }}</span>
-      <span>Betrieben mit TonkaGo</span>
+      <span>Handgeröstet mit TonkaGo</span>
     </div>
   </footer>
 </body>
