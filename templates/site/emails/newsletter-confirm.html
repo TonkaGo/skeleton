@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Newsletter-Anmeldung bestätigen</title></head>
+<body>
+  <h1>Newsletter-Anmeldung bestätigen</h1>
+  <p>Bitte bestätige deine Anmeldung. Falls du dich nicht angemeldet hast, kannst du diese Nachricht ignorieren.</p>
+  {{ if .Data.ConfirmationURL }}
+    <p><a href="{{ .Data.ConfirmationURL }}">Anmeldung bestätigen</a></p>
+  {{ else }}
+    <p>Der Bestätigungslink wird beim Versand ergänzt.</p>
+  {{ end }}
+</body>
+</html>

@@ -1,0 +1,17 @@
+{{ define "content" }}
+<section class="roast-section">
+  <h1>Kontaktformular-Demo</h1>
+  {{ if .Form.Preview }}
+    <p>Der Formularversand ist in der Vorschau deaktiviert.</p>
+  {{ else }}
+    {{ if .Controller.Submitted }}<p>Die Anfrage wurde gespeichert.</p>{{ end }}
+    <form method="post">
+      <input type="hidden" name="_csrf" value="{{ .Form.Token }}">
+      <p><label>Name <input name="name" maxlength="100" required value="{{ .Form.Values.Get "name" }}"></label> {{ index .Form.Errors "name" }}</p>
+      <p><label>E-Mail <input type="email" name="email" maxlength="254" required value="{{ .Form.Values.Get "email" }}"></label> {{ index .Form.Errors "email" }}</p>
+      <p><label>Nachricht <textarea name="message" maxlength="2000" required>{{ .Form.Values.Get "message" }}</textarea></label> {{ index .Form.Errors "message" }}</p>
+      <button type="submit">Absenden</button>
+    </form>
+  {{ end }}
+</section>
+{{ end }}
