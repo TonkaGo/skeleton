@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Create the demo roastery page in a RUNNING tonkago instance (ReferenceCMS
+# Create the demo roastery page in a RUNNING tonkago instance (Referenz-CMS
 # style): uploads two demo images, creates the page with the skeleton
 # demo template, stores every editable and publishes it.
 #

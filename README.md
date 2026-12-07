@@ -1,6 +1,6 @@
 # TonkaGo project skeleton
 
-Starting point for a TonkaGo project (ReferenceCMS style): the project owns
+Starting point for a TonkaGo project (Referenz-CMS style): the project owns
 its templates, bricks, configuration and data; the CMS core is a Go
 dependency (`github.com/tonkago/tonkago`).
 
