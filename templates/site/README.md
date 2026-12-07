@@ -5,8 +5,10 @@ Die Seitentemplates liegen unter `pages/`, das gemeinsame Seitenlayout in
 vollständige HTML-Dokumente und können Editables wie `.Doc.Input` und
 `.Doc.Wysiwyg` enthalten. `emails/newsletter.html` ist ein Ausgangspunkt.
 Änderungen an Template-Dateien werden beim Neustart des Core geladen.
-Personalisierung und Abmeldelinks für den Newsletter sind noch nicht
-implementiert.
+`emails/newsletter.html` zeigt einen Abmeldelink, wenn
+`.Data.UnsubscribeURL` übergeben wird. Die Erstellung personalisierter
+Newsletter-Snapshots ist vorbereitet, aber noch nicht an die
+Studio-Bedienung und den automatischen Versand angeschlossen.
 
 `pages/controller-demo.html` zeigt die Daten des im Projekt-Binary
 registrierten lesenden Beispiel-Controllers. Die Objektliste enthält nur
