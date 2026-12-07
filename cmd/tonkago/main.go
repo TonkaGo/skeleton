@@ -11,7 +11,11 @@ import (
 )
 
 func main() {
-	if err := tonkago.Run(os.Args[1:], os.Stdout); err != nil {
+	if err := tonkago.Run(os.Args[1:], os.Stdout,
+		tonkago.WithPageController("site/pages/controller-demo.html", controllerDemo),
+		tonkago.WithPageFormController("site/pages/contact-demo.html", contactPage, contactForm),
+		tonkago.WithPageFormController("site/pages/newsletter-demo.html", newsletterPage, newsletterForm),
+	); err != nil {
 		fmt.Fprintln(os.Stderr, "Error:", err)
 		os.Exit(1)
 	}
