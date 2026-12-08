@@ -1,0 +1,7 @@
+{{ define "content" }}
+<h2>Danke für deine Umfrage-Teilnahme</h2>
+<p>Hallo {{ if .Data.Name }}{{ .Data.Name }}{{ else }}liebe Kundin, lieber Kunde{{ end }},</p>
+<p>wir haben deine Einsendung erhalten und freuen uns über dein Feedback.</p>
+<p>Deine Referenznummer: <strong>{{ .Data.EntryID }}</strong></p>
+<p>Dein TonkaGo-Team</p>
+{{ end }}

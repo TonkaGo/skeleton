@@ -2,51 +2,38 @@ package main
 
 import (
 	"context"
-	"crypto/rand"
-	"encoding/hex"
-	"fmt"
-	"net/mail"
-	"strings"
-	"unicode/utf8"
+	"log/slog"
 
+	"github.com/TonkaGo/skeleton/forms"
 	"github.com/tonkago/tonkago/site"
 )
+
+// contactSpec mirrors the demo_contact class; the library validates,
+// the controller only files the object (ReferenceCMS-style flow: folder by
+// path, unique key, create).
+var contactSpec = forms.Spec{
+	Fields: []forms.Field{
+		{Name: "name", Label: "Name", Type: forms.TypeText, Required: true, Max: 100},
+		{Name: "email", Label: "E-Mail", Type: forms.TypeEmail, Required: true},
+		{Name: "message", Label: "Nachricht", Type: forms.TypeTextarea, Required: true, Max: 2000},
+	},
+	ClassKey:   "demo_contact",
+	FolderPath: "/kontaktanfragen",
+	KeyBase:    "kontakt",
+}
 
 func contactPage(_ context.Context, request site.PageRequest) (map[string]any, error) {
 	return map[string]any{"Submitted": request.Query.Get("submitted") == "1"}, nil
 }
 
 func contactForm(ctx context.Context, request site.FormRequest) (site.FormResult, error) {
-	name := strings.TrimSpace(request.Values.Get("name"))
-	email := strings.TrimSpace(request.Values.Get("email"))
-	message := strings.TrimSpace(request.Values.Get("message"))
-	errors := map[string]string{}
-	if name == "" || utf8.RuneCountInString(name) > 100 {
-		errors["name"] = "Bitte einen Namen mit höchstens 100 Zeichen eingeben."
+	result := forms.ParseRequest(contactSpec, request)
+	if !result.OK {
+		return site.FormResult{Errors: result.Errors}, nil
 	}
-	address, err := mail.ParseAddress(email)
-	if err != nil || address.Address != email || len(email) > 254 {
-		errors["email"] = "Bitte eine gültige E-Mail-Adresse eingeben."
-	}
-	if message == "" || utf8.RuneCountInString(message) > 2000 {
-		errors["message"] = "Bitte eine Nachricht mit höchstens 2000 Zeichen eingeben."
-	}
-	if len(errors) > 0 {
-		return site.FormResult{Errors: errors}, nil
-	}
-	if request.Objects == nil {
-		return site.FormResult{}, fmt.Errorf("object creator unavailable")
-	}
-	random := make([]byte, 16)
-	if _, err := rand.Read(random); err != nil {
-		return site.FormResult{}, fmt.Errorf("generate object key: %w", err)
-	}
-	_, err = request.Objects.Create(ctx, site.NewObject{
-		Key: "contact-" + hex.EncodeToString(random), ClassKey: "demo_contact",
-		Data: map[string]any{"name": name, "email": email, "message": message},
-	})
-	if err != nil {
-		return site.FormResult{}, fmt.Errorf("create contact object: %w", err)
+	if _, err := forms.Save(ctx, request.Objects, contactSpec, result); err != nil {
+		slog.ErrorContext(ctx, "contact form save failed", "error", err)
+		return site.FormResult{}, err
 	}
 	return site.FormResult{Redirect: request.RequestPath + "?submitted=1"}, nil
 }

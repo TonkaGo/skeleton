@@ -1,0 +1,101 @@
+{{ define "content" }}
+<section class="roast-section">
+  <h1>Umfrage-Demo</h1>
+
+  {{ if .Form.Preview }}
+    <p>Der Formularversand ist in der Vorschau deaktiviert.</p>
+  {{ else }}
+    {{ if .Form.Flash }}<p class="roast-note"><strong>{{ .Form.Flash }}</strong></p>{{ end }}
+
+    <h2>Einträge</h2>
+    {{ if .Controller.Entries.Items }}
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Bewertung</th><th>Thema</th><th>Bereiche</th><th>Kunde</th><th></th></tr>
+        </thead>
+        <tbody>
+          {{ range .Controller.Entries.Items }}
+            <tr>
+              <td>{{ .Data.name }}</td>
+              <td>{{ .Data.rating }}</td>
+              <td>{{ .Data.topic }}</td>
+              <td>{{ if .Data.features }}{{ range .Data.features }}{{ . }} {{ end }}{{ end }}</td>
+              <td>{{ if .Data.visited }}ja{{ else }}nein{{ end }}</td>
+              <td>
+                <a href="?edit={{ .ID }}">Bearbeiten</a>
+              </td>
+            </tr>
+          {{ end }}
+        </tbody>
+      </table>
+    {{ else }}
+      <p>Noch keine Einsendungen.</p>
+    {{ end }}
+
+    {{ $editing := .Controller.Editing }}
+    {{ $values := .Controller.EditValues }}
+    {{ if $editing }}<h2>Eintrag bearbeiten ({{ $editing.ID }})</h2>{{ else }}<h2>Neue Einsendung</h2>{{ end }}
+
+    <form method="post">
+      <input type="hidden" name="_csrf" value="{{ .Form.Token }}">
+      {{ if $editing }}<input type="hidden" name="id" value="{{ $editing.ID }}">{{ end }}
+
+      <p><label>Name
+        <input name="name" maxlength="100" required value="{{ if $values }}{{ index $values "name" }}{{ else }}{{ .Form.Values.Get "name" }}{{ end }}">
+      </label> {{ index .Form.Errors "name" }}</p>
+
+      <p><label>E-Mail
+        <input type="email" name="email" maxlength="254" required value="{{ if $values }}{{ index $values "email" }}{{ else }}{{ .Form.Values.Get "email" }}{{ end }}">
+      </label> {{ index .Form.Errors "email" }}</p>
+
+      <p><label>Bewertung (1-10)
+        <input type="number" name="rating" min="1" max="10" required value="{{ if $values }}{{ index $values "rating" }}{{ else }}{{ .Form.Values.Get "rating" }}{{ end }}">
+      </label> {{ index .Form.Errors "rating" }}</p>
+
+      <p><label>Besuchsdatum
+        <input type="date" name="visit" value="{{ if $values }}{{ index $values "visit" }}{{ else }}{{ .Form.Values.Get "visit" }}{{ end }}">
+      </label> {{ index .Form.Errors "visit" }}</p>
+
+      <p><label>Thema
+        <select name="topic" required>
+          <option value="">Bitte wählen</option>
+          <option value="qualitaet" {{ if eq (or (and $values (index $values "topic")) (.Form.Values.Get "topic")) "qualitaet" }}selected{{ end }}>Qualität</option>
+          <option value="service" {{ if eq (or (and $values (index $values "topic")) (.Form.Values.Get "topic")) "service" }}selected{{ end }}>Service</option>
+          <option value="sortiment" {{ if eq (or (and $values (index $values "topic")) (.Form.Values.Get "topic")) "sortiment" }}selected{{ end }}>Sortiment</option>
+        </select>
+      </label> {{ index .Form.Errors "topic" }}</p>
+
+      <p>Kanal:
+        {{ $channel := "" }}{{ if $values }}{{ $channel = index $values "channel" }}{{ else }}{{ $channel = .Form.Values.Get "channel" }}{{ end }}
+        <label><input type="radio" name="channel" value="web" {{ if eq $channel "web" }}checked{{ end }}> Web</label>
+        <label><input type="radio" name="channel" value="lokal" {{ if eq $channel "lokal" }}checked{{ end }}> Lokal</label>
+        <label><input type="radio" name="channel" value="telefon" {{ if eq $channel "telefon" }}checked{{ end }}> Telefon</label>
+        {{ index .Form.Errors "channel" }}
+      </p>
+
+      <p>Bereiche (max. 2):
+        {{ $features := "" }}{{ if $values }}{{ $features = index $values "features" }}{{ else }}{{ $features = .Form.Values.Get "features" }}{{ end }}
+        <label><input type="checkbox" name="features" value="kaffee" {{ if contains $features "kaffee" }}checked{{ end }}> Kaffee</label>
+        <label><input type="checkbox" name="features" value="equipment" {{ if contains $features "equipment" }}checked{{ end }}> Equipment</label>
+        <label><input type="checkbox" name="features" value="workshops" {{ if contains $features "workshops" }}checked{{ end }}> Workshops</label>
+        {{ index .Form.Errors "features" }}
+      </p>
+
+      <p><label>Ich war schon Kunde
+        <input type="checkbox" name="visited" value="1" {{ if or (and $values (index $values "visited")) (eq (.Form.Values.Get "visited") "1") }}checked{{ end }}>
+      </label></p>
+
+      <p><label>Kommentar
+        <textarea name="message" maxlength="1000">{{ if $values }}{{ index $values "message" }}{{ else }}{{ .Form.Values.Get "message" }}{{ end }}</textarea>
+      </label> {{ index .Form.Errors "message" }}</p>
+
+      {{ if $editing }}
+        <button type="submit" name="action" value="update">Aktualisieren</button>
+        <button type="submit" name="action" value="delete">Löschen (Papierkorb)</button>
+      {{ else }}
+        <button type="submit">Absenden</button>
+      {{ end }}
+    </form>
+  {{ end }}
+</section>
+{{ end }}
