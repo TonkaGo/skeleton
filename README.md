@@ -4,6 +4,15 @@ Starting point for a TonkaGo project (Referenz-CMS style): the project owns
 its templates, bricks, configuration and data; the CMS core is a Go
 dependency (`github.com/tonkago/tonkago`).
 
+**Role of this repository (binding):** the skeleton is a one-time
+installation/structure template. A new project starts from it once — its
+templates, controllers and `scripts/demo-setup.sh` (which creates the demo
+and form pages, shop products and confirmation documents in a running
+instance) are part of that initial load. Live projects evolve separately
+afterwards; shared reusable functionality belongs in bundles
+(TonkaGoShop, TonkaGoNewsletter), not here. The core and the studio never
+ship project demos.
+
 ```
 cmd/tonkago/      thin binary entry (bootstraps tonkago.Run)
 templates/site/   the site theme (project-owned, core never overwrites it)
