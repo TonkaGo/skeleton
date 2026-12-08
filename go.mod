@@ -2,7 +2,11 @@ module github.com/TonkaGo/skeleton
 
 go 1.27.4
 
-require github.com/tonkago/tonkago v0.1.0
+require (
+	github.com/TonkaGo/TonkaGoNewsletter v0.0.0
+	github.com/TonkaGo/TonkaGoShop v0.0.0
+	github.com/tonkago/tonkago v0.1.0
+)
 
 require (
 	github.com/alexedwards/scs/pgxstore v0.0.0-20261119174900-ed2e92329119 // indirect
@@ -29,3 +33,7 @@ require (
 // Local development against a core checkout (tests use the core's
 // bricks registry and render pipeline):
 replace github.com/tonkago/tonkago => ../tonkago
+
+replace github.com/TonkaGo/TonkaGoNewsletter => ../TonkaGoNewsletter
+
+replace github.com/TonkaGo/TonkaGoShop => ../TonkaGoShop
