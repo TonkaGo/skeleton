@@ -73,8 +73,8 @@ func TestSurveyTemplateRendersFormAndActions(t *testing.T) {
 	if strings.Count(previewPage, "disabled") < 2 {
 		t.Fatalf("preview did not disable both buttons: %s", previewPage)
 	}
-	if strings.Contains(previewPage, "Vorschau: Absenden ist deaktiviert") == false {
-		t.Fatalf("preview note missing")
+	if strings.Contains(previewPage, "Vorschau:") {
+		t.Fatalf("preview hint must not render")
 	}
 }
 

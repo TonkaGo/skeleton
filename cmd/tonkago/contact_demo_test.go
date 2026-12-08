@@ -27,7 +27,7 @@ func TestContactTemplateEscapesValuesAndDisablesPreview(t *testing.T) {
 		form map[string]any
 		want string
 	}{
-		{map[string]any{"Preview": true, "Values": url.Values{}, "Errors": map[string]string{}}, "Vorschau: Absenden ist deaktiviert"},
+		{map[string]any{"Preview": true, "Values": url.Values{}, "Errors": map[string]string{}}, "disabled"},
 		{map[string]any{"Token": "token", "Values": url.Values{"name": {"<script>"}}, "Errors": map[string]string{}}, "&lt;script&gt;"},
 	} {
 		var output bytes.Buffer
@@ -42,6 +42,9 @@ func TestContactTemplateEscapesValuesAndDisablesPreview(t *testing.T) {
 		}
 		if tt.form["Preview"] == true && !strings.Contains(output.String(), "disabled") {
 			t.Fatal("preview submit not disabled")
+		}
+		if tt.form["Preview"] == true && strings.Contains(output.String(), "Vorschau:") {
+			t.Fatal("preview hint must not render")
 		}
 	}
 }
@@ -82,8 +85,8 @@ func TestDemoFormTemplateCombinesEditablesAndForm(t *testing.T) {
 	if !strings.Contains(preview.String(), "disabled") {
 		t.Fatalf("preview submit not disabled: %s", preview.String())
 	}
-	if !strings.Contains(preview.String(), "Vorschau: Absenden ist deaktiviert") {
-		t.Fatalf("preview note missing: %s", preview.String())
+	if strings.Contains(preview.String(), "Vorschau:") {
+		t.Fatalf("preview hint must not render: %s", preview.String())
 	}
 	// Live render: form with token and flash area.
 	var live bytes.Buffer

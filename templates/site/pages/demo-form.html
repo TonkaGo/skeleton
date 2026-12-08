@@ -5,7 +5,6 @@
   {{ .Doc.Wysiwyg "intro" (dict "placeholder" "Einleitung mit Titel und Text …") }}
 
   <h2>Kontakt</h2>
-  {{ if .Form.Preview }}<div class="roast-note">Vorschau: Absenden ist deaktiviert.</div>{{ end }}
   {{ if .Form.Flash }}<p class="roast-note"><strong>{{ .Form.Flash }}</strong></p>{{ end }}
   <form method="post" class="demo-form">
     <input type="hidden" name="_csrf" value="{{ .Form.Token }}">
