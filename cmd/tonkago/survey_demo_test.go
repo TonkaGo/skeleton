@@ -58,6 +58,24 @@ func TestSurveyTemplateRendersFormAndActions(t *testing.T) {
 			t.Fatalf("template missing %q: %s", want, page)
 		}
 	}
+	// Preview keeps the form visible but disables every submit button.
+	var preview bytes.Buffer
+	if err := view.ExecuteTemplate(&preview, "content", map[string]any{
+		"Form":       map[string]any{"Token": "", "Values": url.Values{}, "Errors": map[string]string{}, "Preview": true},
+		"Controller": controller,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	previewPage := preview.String()
+	if !strings.Contains(previewPage, "<form") {
+		t.Fatalf("preview hid the form")
+	}
+	if strings.Count(previewPage, "disabled") < 2 {
+		t.Fatalf("preview did not disable both buttons: %s", previewPage)
+	}
+	if strings.Contains(previewPage, "Vorschau: Absenden ist deaktiviert") == false {
+		t.Fatalf("preview note missing")
+	}
 }
 
 func TestSurveyCreatePublishesAndConfirms(t *testing.T) {

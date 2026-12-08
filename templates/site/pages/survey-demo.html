@@ -2,10 +2,8 @@
 <section class="roast-section">
   <h1>Umfrage-Demo</h1>
 
-  {{ if .Form.Preview }}
-    <p>Der Formularversand ist in der Vorschau deaktiviert.</p>
-  {{ else }}
-    {{ if .Form.Flash }}<p class="roast-note"><strong>{{ .Form.Flash }}</strong></p>{{ end }}
+  {{ if .Form.Preview }}<p class="roast-note">Vorschau: Absenden ist deaktiviert.</p>{{ end }}
+  {{ if .Form.Flash }}<p class="roast-note"><strong>{{ .Form.Flash }}</strong></p>{{ end }}
 
     <h2>Einträge</h2>
     {{ if .Controller.Entries.Items }}
@@ -90,12 +88,11 @@
       </label> {{ index .Form.Errors "message" }}</p>
 
       {{ if $editing }}
-        <button type="submit" name="action" value="update">Aktualisieren</button>
-        <button type="submit" name="action" value="delete">Löschen (Papierkorb)</button>
+        <button type="submit" name="action" value="update" {{ if .Form.Preview }}disabled{{ end }}>Aktualisieren</button>
+        <button type="submit" name="action" value="delete" {{ if .Form.Preview }}disabled{{ end }}>Löschen (Papierkorb)</button>
       {{ else }}
-        <button type="submit">Absenden</button>
+        <button type="submit" {{ if .Form.Preview }}disabled{{ end }}>Absenden</button>
       {{ end }}
     </form>
-  {{ end }}
 </section>
 {{ end }}

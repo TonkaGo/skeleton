@@ -27,7 +27,7 @@ func TestContactTemplateEscapesValuesAndDisablesPreview(t *testing.T) {
 		form map[string]any
 		want string
 	}{
-		{map[string]any{"Preview": true}, "Formularversand ist in der Vorschau deaktiviert"},
+		{map[string]any{"Preview": true, "Values": url.Values{}, "Errors": map[string]string{}}, "Vorschau: Absenden ist deaktiviert"},
 		{map[string]any{"Token": "token", "Values": url.Values{"name": {"<script>"}}, "Errors": map[string]string{}}, "&lt;script&gt;"},
 	} {
 		var output bytes.Buffer
@@ -37,8 +37,11 @@ func TestContactTemplateEscapesValuesAndDisablesPreview(t *testing.T) {
 		if !strings.Contains(output.String(), tt.want) || strings.Contains(output.String(), "<script>") {
 			t.Fatalf("output = %q", output.String())
 		}
-		if tt.form["Preview"] == true && strings.Contains(output.String(), "<form") {
-			t.Fatal("preview exposed a form")
+		if tt.form["Preview"] == true && !strings.Contains(output.String(), "<form") {
+			t.Fatal("preview hid the form")
+		}
+		if tt.form["Preview"] == true && !strings.Contains(output.String(), "disabled") {
+			t.Fatal("preview submit not disabled")
 		}
 	}
 }
@@ -66,17 +69,20 @@ func TestDemoFormTemplateCombinesEditablesAndForm(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Preview: editables visible, form disabled.
+	// Preview: the form stays visible with a disabled submit (no token).
 	var preview bytes.Buffer
 	if err := view.ExecuteTemplate(&preview, "content", map[string]any{
-		"Form": map[string]any{"Preview": true}, "Doc": fakeDocRender{}, "Controller": map[string]any{},
+		"Form": map[string]any{"Preview": true, "Values": url.Values{}, "Errors": map[string]string{}}, "Doc": fakeDocRender{}, "Controller": map[string]any{},
 	}); err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(preview.String(), "<form") {
-		t.Fatalf("preview exposed a form: %s", preview.String())
+	if !strings.Contains(preview.String(), "<form") {
+		t.Fatalf("preview hid the form: %s", preview.String())
 	}
-	if !strings.Contains(preview.String(), "Vorschau deaktiviert") {
+	if !strings.Contains(preview.String(), "disabled") {
+		t.Fatalf("preview submit not disabled: %s", preview.String())
+	}
+	if !strings.Contains(preview.String(), "Vorschau: Absenden ist deaktiviert") {
 		t.Fatalf("preview note missing: %s", preview.String())
 	}
 	// Live render: form with token and flash area.
