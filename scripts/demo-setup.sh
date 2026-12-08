@@ -191,6 +191,8 @@ for row in rows:
   echo "$id"
 }
 CONTACT_ID=$(ensure_page "kontakt-demo" "site/pages/contact-demo.html" "Kontakt-Demo")
+FORM_DEMO_ID=$(ensure_page "form-demo" "site/pages/demo-form.html" "Formular-Demo")
+say "backend-editable form demo: /form-demo (Dokument $FORM_DEMO_ID)"
 SURVEY_ID=$(ensure_page "umfrage-demo" "site/pages/survey-demo.html" "Umfrage-Demo")
 say "form demo pages: /kontakt-demo (Dokument $CONTACT_ID), /umfrage-demo (Dokument $SURVEY_ID)"
 
@@ -295,5 +297,5 @@ fi
 say "shop order email document: $ORDER_MAIL_ID (TONKAGO_SHOP_ORDER_DOCUMENT_ID)"
 
 echo "Demo-Seite: $BASE/demo (Dokument-ID $DOC_ID)"
-echo "Formular-Demos: $BASE/kontakt-demo, $BASE/umfrage-demo (Bestätigungsdokument $SURVEY_MAIL_ID)"
+echo "Formular-Demos: $BASE/form-demo, $BASE/kontakt-demo, $BASE/umfrage-demo (Bestätigungsdokument $SURVEY_MAIL_ID)"
 echo "Shop: $BASE/shop, Bestellung mit TONKAGO_SHOP_ORDER_DOCUMENT_ID=$ORDER_MAIL_ID"

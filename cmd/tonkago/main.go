@@ -19,6 +19,7 @@ func main() {
 		tonkago.WithBundle(newsletter.Bundle()),
 		tonkago.WithPageController("site/pages/controller-demo.html", controllerDemo),
 		tonkago.WithPageFormController("site/pages/contact-demo.html", contactPage, contactForm),
+		tonkago.WithPageFormController("site/pages/demo-form.html", contactPage, contactForm),
 		tonkago.WithPageFormController("site/pages/newsletter-demo.html", newsletterPage, newsletterForm),
 		tonkago.WithPageFormController("site/pages/survey-demo.html", surveyPage, surveyActions.Dispatch),
 		tonkago.WithPageController("site/pages/shop-catalog.html", shop.Registrations()[0].Controller),

@@ -4,7 +4,7 @@
   {{ if .Form.Preview }}
     <p>Der Formularversand ist in der Vorschau deaktiviert.</p>
   {{ else }}
-    {{ if .Controller.Submitted }}<p>Die Anfrage wurde gespeichert.</p>{{ end }}
+    {{ if .Form.Flash }}<p class="roast-note"><strong>{{ .Form.Flash }}</strong></p>{{ end }}
     <form method="post">
       <input type="hidden" name="_csrf" value="{{ .Form.Token }}">
       <p><label>Name <input name="name" maxlength="100" required value="{{ .Form.Values.Get "name" }}"></label> {{ index .Form.Errors "name" }}</p>
