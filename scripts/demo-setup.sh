@@ -126,4 +126,92 @@ for want in "Tonka-Rösterei" "Handgeröstet seit 1998" "Die Tonka-Rösterei" "Z
   echo "$PUBLIC" | grep -q "$want" || fail "public page missing: $want"
 done
 say "public /demo renders the roastery theme"
+
+# --- demo form classes: idempotent (400/409 on duplicates is fine) ---
+ensure_class() {
+  local key="$1" name="$2" definition="$3"
+  curl -s -o /dev/null -w "" -b "$JAR" -X POST "$API/data-classes" -H "X-CSRF-Token: $CSRF" \
+    -H "Content-Type: application/json" \
+    -d "{\"key\":\"$key\",\"name\":\"$name\",\"definition\":$definition}" || true
+}
+CONTACT_DEFINITION=$(cat <<'JSON'
+{"fields":[
+ {"name":"name","type":"input","required":true},
+ {"name":"email","type":"email","required":true},
+ {"name":"message","type":"textarea","required":true}
+]}
+JSON
+)
+SURVEY_DEFINITION=$(cat <<'JSON'
+{"fields":[
+ {"name":"name","type":"input","required":true},
+ {"name":"email","type":"email","required":true},
+ {"name":"rating","type":"number","required":true},
+ {"name":"visit","type":"date"},
+ {"name":"topic","type":"select","required":true,"options":["qualitaet","service","sortiment"]},
+ {"name":"channel","type":"select","options":["web","lokal","telefon"]},
+ {"name":"features","type":"multiselect","options":["kaffee","equipment","workshops"]},
+ {"name":"visited","type":"checkbox"},
+ {"name":"message","type":"textarea"}
+]}
+JSON
+)
+ensure_class "demo_contact" "Kontakt-Demo" "$CONTACT_DEFINITION"
+ensure_class "demo_survey" "Umfrage-Demo" "$SURVEY_DEFINITION"
+say "demo classes ensured"
+
+# --- form demo pages: contact and survey (idempotent) ---
+ensure_page() {
+  local key="$1" template="$2" title="$3"
+  local existing id body
+  existing=$(echo "$LIST" | python3 -c '
+import json, sys
+rows = json.load(sys.stdin)
+key = sys.argv[1]
+for row in rows:
+    if row.get("key") == key and row.get("type") == "page":
+        print(row["id"])
+        break
+' "$key" || true)
+  if [ -n "$existing" ]; then
+    echo "$existing"
+    return
+  fi
+  body=$(curl -s -b "$JAR" -X POST "$API/documents" -H "X-CSRF-Token: $CSRF" -H "Content-Type: application/json" \
+    -d "{\"site_id\":1,\"key\":\"$key\",\"type\":\"page\",\"template\":\"$template\",\"language\":\"de\"}")
+  id=$(echo "$body" | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
+  [ -n "$id" ] || fail "page create $key: $body"
+  curl -s -o /dev/null -b "$JAR" -X PUT "$API/documents/$id/settings" \
+    -H "X-CSRF-Token: $CSRF" -H "Content-Type: application/json" \
+    -d "{\"template\":\"$template\",\"seo_title\":\"$title\",\"nav_name\":\"$title\"}" \
+    || fail "settings $key"
+  code=$(curl -s -o /dev/null -w "%{http_code}" -b "$JAR" -X POST "$API/documents/$id/publish" \
+    -H "X-CSRF-Token: $CSRF" -H "Content-Type: application/json" -d '{}')
+  [ "$code" = "200" ] || fail "publish $key = $code"
+  echo "$id"
+}
+CONTACT_ID=$(ensure_page "kontakt-demo" "site/pages/contact-demo.html" "Kontakt-Demo")
+SURVEY_ID=$(ensure_page "umfrage-demo" "site/pages/survey-demo.html" "Umfrage-Demo")
+say "form demo pages: /kontakt-demo (Dokument $CONTACT_ID), /umfrage-demo (Dokument $SURVEY_ID)"
+
+# --- survey confirmation email document (published) ---
+SURVEY_MAIL_ID=$(echo "$LIST" | python3 -c '
+import json, sys
+rows = json.load(sys.stdin)
+for row in rows:
+    if row.get("key") == "survey-confirm" and row.get("type") == "email":
+        print(row["id"])
+        break
+' || true)
+if [ -z "$SURVEY_MAIL_ID" ]; then
+  BODY=$(curl -s -b "$JAR" -X POST "$API/documents" -H "X-CSRF-Token: $CSRF" -H "Content-Type: application/json" \
+    -d '{"site_id":1,"key":"survey-confirm","type":"email","template":"site/emails/survey-confirm.html","language":"de"}')
+  SURVEY_MAIL_ID=$(echo "$BODY" | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
+  [ -n "$SURVEY_MAIL_ID" ] || fail "email document create: $BODY"
+  code=$(curl -s -o /dev/null -w "%{http_code}" -b "$JAR" -X POST "$API/documents/$SURVEY_MAIL_ID/publish" \
+    -H "X-CSRF-Token: $CSRF" -H "Content-Type: application/json" -d '{}')
+  [ "$code" = "200" ] || fail "publish survey-confirm = $code"
+fi
+say "survey confirmation email document: $SURVEY_MAIL_ID (TONKAGO_SURVEY_CONFIRM_DOCUMENT_ID)"
 echo "Demo-Seite: $BASE/demo (Dokument-ID $DOC_ID)"
+echo "Formular-Demos: $BASE/kontakt-demo, $BASE/umfrage-demo (Bestätigungsdokument $SURVEY_MAIL_ID)"

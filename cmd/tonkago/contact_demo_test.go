@@ -13,12 +13,6 @@ import (
 	"github.com/tonkago/tonkago/site"
 )
 
-type contactObjects struct {
-	demoObjects
-	created []site.NewObject
-	err     error
-}
-
 func TestContactTemplateEscapesValuesAndDisablesPreview(t *testing.T) {
 	source, err := os.ReadFile("../../templates/site/pages/contact-demo.html")
 	if err != nil {
@@ -48,29 +42,31 @@ func TestContactTemplateEscapesValuesAndDisablesPreview(t *testing.T) {
 	}
 }
 
-func (o *contactObjects) Create(_ context.Context, object site.NewObject) (site.CreatedObject, error) {
-	o.created = append(o.created, object)
-	return site.CreatedObject{}, o.err
-}
-
 func TestContactFormValidationAndCreation(t *testing.T) {
-	objects := &contactObjects{}
+	objects := &formObjectsFake{}
 	request := site.FormRequest{Objects: objects, RequestPath: "/kontakt", Values: url.Values{
 		"name": {"Test"}, "email": {"test@example.test"}, "message": {"Hello"},
 	}}
 	result, err := contactForm(context.Background(), request)
-	if err != nil || len(objects.created) != 1 || result.Redirect != "/kontakt?submitted=1" ||
-		objects.created[0].ClassKey != "demo_contact" || !strings.HasPrefix(objects.created[0].Key, "contact-") {
-		t.Fatalf("result = %+v, objects = %+v, error %v", result, objects.created, err)
+	if err != nil || len(objects.Created) != 1 || result.Redirect != "/kontakt?submitted=1" ||
+		objects.Created[0].ClassKey != "demo_contact" {
+		t.Fatalf("result = %+v, objects = %+v, error %v", result, objects.Created, err)
+	}
+	// Pimcore-style flow: folder by path and unique key.
+	if len(objects.Folders) != 1 || objects.Folders[0] != "/kontaktanfragen" {
+		t.Fatalf("folders = %v", objects.Folders)
+	}
+	if len(objects.Keys) != 1 || objects.Keys[0] != "kontakt" {
+		t.Fatalf("keys = %v", objects.Keys)
 	}
 	request.Values.Set("email", "invalid")
 	result, err = contactForm(context.Background(), request)
-	if err != nil || result.Errors["email"] == "" || len(objects.created) != 1 {
+	if err != nil || result.Errors["email"] == "" || len(objects.Created) != 1 {
 		t.Fatalf("invalid result = %+v, error %v", result, err)
 	}
 	request.Values.Set("email", "test@example.test")
 	expected := errors.New("storage failed")
-	objects.err = expected
+	objects.Err = expected
 	if _, err := contactForm(context.Background(), request); !errors.Is(err, expected) {
 		t.Fatalf("storage error = %v", err)
 	}

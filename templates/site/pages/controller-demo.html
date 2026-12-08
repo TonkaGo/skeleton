@@ -3,9 +3,7 @@
   <h1>{{ .Doc.Input "headline" (dict "placeholder" "Überschrift …") }}</h1>
   {{ .Doc.Wysiwyg "intro" (dict "placeholder" "Einleitung …") }}
   <h2>Objekte aus dem Controller</h2>
-  {{ if not .Controller }}
-    <p>Der Beispiel-Controller ist in diesem Server nicht registriert.</p>
-  {{ else if .Controller.Articles.Items }}
+  {{ if .Controller.Articles.Items }}
     <ul>
       {{ range .Controller.Articles.Items }}
       <li>{{ .Key }}</li>
