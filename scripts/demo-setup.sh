@@ -130,7 +130,7 @@ say "public /demo renders the roastery theme"
 # --- demo form classes: idempotent (400/409 on duplicates is fine) ---
 ensure_class() {
   local key="$1" name="$2" definition="$3"
-  curl -s -o /dev/null -w "" -b "$JAR" -X POST "$API/data-classes" -H "X-CSRF-Token: $CSRF" \
+  curl -s -o /dev/null -w "" -b "$JAR" -X POST "$API/classes" -H "X-CSRF-Token: $CSRF" \
     -H "Content-Type: application/json" \
     -d "{\"key\":\"$key\",\"name\":\"$name\",\"definition\":$definition}" || true
 }
@@ -213,5 +213,87 @@ if [ -z "$SURVEY_MAIL_ID" ]; then
   [ "$code" = "200" ] || fail "publish survey-confirm = $code"
 fi
 say "survey confirmation email document: $SURVEY_MAIL_ID (TONKAGO_SURVEY_CONFIRM_DOCUMENT_ID)"
+
+# --- shop demo: classes, products, pages, order confirmation email ---
+SHOP_TEMPLATE_ROOT="$SKELETON_ROOT/../TonkaGoShop/templates/site"
+if [ -d "$SHOP_TEMPLATE_ROOT" ]; then
+  mkdir -p "$SKELETON_ROOT/templates/site/pages" "$SKELETON_ROOT/templates/site/emails"
+  cp -f "$SHOP_TEMPLATE_ROOT/pages/shop-catalog.html" "$SKELETON_ROOT/templates/site/pages/"
+  cp -f "$SHOP_TEMPLATE_ROOT/pages/shop-product.html" "$SKELETON_ROOT/templates/site/pages/"
+  cp -f "$SHOP_TEMPLATE_ROOT/pages/shop-checkout.html" "$SKELETON_ROOT/templates/site/pages/"
+  cp -f "$SHOP_TEMPLATE_ROOT/emails/shop-order-confirm.html" "$SKELETON_ROOT/templates/site/emails/"
+  say "shop templates copied from TonkaGoShop"
+fi
+SHOP_DEFINITION=$(cat <<'JSON'
+{"fields":[
+ {"name":"title","type":"input","required":true},
+ {"name":"description","type":"textarea"},
+ {"name":"price","type":"number","required":true},
+ {"name":"stock","type":"number"},
+ {"name":"active","type":"checkbox"}
+]}
+JSON
+)
+ORDER_DEFINITION=$(cat <<'JSON'
+{"fields":[
+ {"name":"product","type":"input","required":true},
+ {"name":"quantity","type":"number","required":true},
+ {"name":"price","type":"number"},
+ {"name":"status","type":"select","options":["open","paid","shipped","cancelled","refunded"]},
+ {"name":"name","type":"input","required":true},
+ {"name":"email","type":"email","required":true},
+ {"name":"address","type":"textarea","required":true}
+]}
+JSON
+)
+ensure_class "shop_product" "Shop-Produkt" "$SHOP_DEFINITION"
+ensure_class "shop_order" "Shop-Bestellung" "$ORDER_DEFINITION"
+say "shop classes ensured"
+
+# --- shop pages (catalog, product, checkout) ---
+SHOP_ID=$(ensure_page "shop" "site/pages/shop-catalog.html" "Shop")
+SHOP_PRODUCT_ID=$(ensure_page "shop/produkt" "site/pages/shop-product.html" "Produkt")
+SHOP_CHECKOUT_ID=$(ensure_page "shop/bestellung" "site/pages/shop-checkout.html" "Bestellung")
+say "shop pages: /shop (Dokument $SHOP_ID), /shop/produkt ($SHOP_PRODUCT_ID), /shop/bestellung ($SHOP_CHECKOUT_ID)"
+
+# --- two demo products under /shop (idempotent by key) ---
+PRODUCT_KEY="bohne-250g"
+PRODUCT_PATH="/shop/$PRODUCT_KEY"
+PRODUCT_BODY=$(curl -s -b "$JAR" "$API/objects?path=$PRODUCT_PATH" || true)
+if ! echo "$PRODUCT_BODY" | grep -q "\"path\":\"$PRODUCT_PATH\""; then
+  curl -s -o /dev/null -b "$JAR" -X POST "$API/objects" -H "X-CSRF-Token: $CSRF" \
+    -H "Content-Type: application/json" \
+    -d '{"kind":"object","key":"bohne-250g","class":"shop_product","data":{"title":"Tonka-Bohne 250g","description":"Rund, süßlich, mit Vanille-Ton.","price":"24.50","stock":"25","active":true}}' \
+    || fail "product create bohne-250g"
+  curl -s -o /dev/null -b "$JAR" -X POST "$API/objects" -H "X-CSRF-Token: $CSRF" \
+    -H "Content-Type: application/json" \
+    -d '{"kind":"object","key":"espresso-1kg","class":"shop_product","data":{"title":"Espresso-Mischung 1kg","description":"Kleine Chargen, große Aromen.","price":"62.00","stock":"10","active":true}}' \
+    || fail "product create espresso-1kg"
+  say "shop products created (publish them in the studio or via API)"
+else
+  say "shop products already present"
+fi
+
+# --- order confirmation email document ---
+ORDER_MAIL_ID=$(echo "$LIST" | python3 -c '
+import json, sys
+rows = json.load(sys.stdin)
+for row in rows:
+    if row.get("key") == "shop-order-confirm" and row.get("type") == "email":
+        print(row["id"])
+        break
+' || true)
+if [ -z "$ORDER_MAIL_ID" ]; then
+  BODY=$(curl -s -b "$JAR" -X POST "$API/documents" -H "X-CSRF-Token: $CSRF" -H "Content-Type: application/json" \
+    -d '{"site_id":1,"key":"shop-order-confirm","type":"email","template":"site/emails/shop-order-confirm.html","language":"de"}')
+  ORDER_MAIL_ID=$(echo "$BODY" | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
+  [ -n "$ORDER_MAIL_ID" ] || fail "shop email document create: $BODY"
+  code=$(curl -s -o /dev/null -w "%{http_code}" -b "$JAR" -X POST "$API/documents/$ORDER_MAIL_ID/publish" \
+    -H "X-CSRF-Token: $CSRF" -H "Content-Type: application/json" -d '{}')
+  [ "$code" = "200" ] || fail "publish shop-order-confirm = $code"
+fi
+say "shop order email document: $ORDER_MAIL_ID (TONKAGO_SHOP_ORDER_DOCUMENT_ID)"
+
 echo "Demo-Seite: $BASE/demo (Dokument-ID $DOC_ID)"
 echo "Formular-Demos: $BASE/kontakt-demo, $BASE/umfrage-demo (Bestätigungsdokument $SURVEY_MAIL_ID)"
+echo "Shop: $BASE/shop, Bestellung mit TONKAGO_SHOP_ORDER_DOCUMENT_ID=$ORDER_MAIL_ID"
