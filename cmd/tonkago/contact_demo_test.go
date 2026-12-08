@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/tonkago/tonkago"
 	"github.com/tonkago/tonkago/site"
 )
 
@@ -42,13 +43,64 @@ func TestContactTemplateEscapesValuesAndDisablesPreview(t *testing.T) {
 	}
 }
 
+// fakeDocRender stands in for the edit-mode document view (methods
+// with the same signatures the template uses).
+type fakeDocRender struct{}
+
+func (fakeDocRender) Input(string, map[string]any) string    { return "" }
+func (fakeDocRender) Wysiwyg(string, map[string]any) string  { return "" }
+func (fakeDocRender) Textarea(string, map[string]any) string { return "" }
+func (fakeDocRender) Link(string, map[string]any) string     { return "" }
+func (fakeDocRender) Image(string, map[string]any) string    { return "" }
+func (fakeDocRender) Select(string, map[string]any) string   { return "" }
+func (fakeDocRender) Area(string) string                     { return "" }
+func (fakeDocRender) Value(string) any                       { return "" }
+func (fakeDocRender) Editmode() bool                         { return false }
+
+func TestDemoFormTemplateCombinesEditablesAndForm(t *testing.T) {
+	source, err := os.ReadFile("../../templates/site/pages/demo-form.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	view, err := template.New("page").Funcs(tonkago.TemplateFuncs()).Parse(string(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Preview: editables visible, form disabled.
+	var preview bytes.Buffer
+	if err := view.ExecuteTemplate(&preview, "content", map[string]any{
+		"Form": map[string]any{"Preview": true}, "Doc": fakeDocRender{}, "Controller": map[string]any{},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(preview.String(), "<form") {
+		t.Fatalf("preview exposed a form: %s", preview.String())
+	}
+	if !strings.Contains(preview.String(), "Vorschau deaktiviert") {
+		t.Fatalf("preview note missing: %s", preview.String())
+	}
+	// Live render: form with token and flash area.
+	var live bytes.Buffer
+	if err := view.ExecuteTemplate(&live, "content", map[string]any{
+		"Form": map[string]any{"Token": "t", "Values": url.Values{}, "Errors": map[string]string{}},
+		"Doc":  fakeDocRender{}, "Controller": map[string]any{},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"name=\"_csrf\"", "name=\"name\"", "name=\"message\"", "Absenden"} {
+		if !strings.Contains(live.String(), want) {
+			t.Fatalf("form missing %q: %s", want, live.String())
+		}
+	}
+}
+
 func TestContactFormValidationAndCreation(t *testing.T) {
 	objects := &formObjectsFake{}
 	request := site.FormRequest{Objects: objects, RequestPath: "/kontakt", Values: url.Values{
 		"name": {"Test"}, "email": {"test@example.test"}, "message": {"Hello"},
 	}}
 	result, err := contactForm(context.Background(), request)
-	if err != nil || len(objects.Created) != 1 || result.Redirect != "/kontakt?submitted=1" ||
+	if err != nil || len(objects.Created) != 1 || result.Redirect != "/kontakt" || result.Flash == "" ||
 		objects.Created[0].ClassKey != "demo_contact" {
 		t.Fatalf("result = %+v, objects = %+v, error %v", result, objects.Created, err)
 	}

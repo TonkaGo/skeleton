@@ -35,5 +35,5 @@ func contactForm(ctx context.Context, request site.FormRequest) (site.FormResult
 		slog.ErrorContext(ctx, "contact form save failed", "error", err)
 		return site.FormResult{}, err
 	}
-	return site.FormResult{Redirect: request.RequestPath + "?submitted=1"}, nil
+	return site.FormResult{Redirect: request.RequestPath, Flash: "Danke! Deine Anfrage wurde gespeichert."}, nil
 }
