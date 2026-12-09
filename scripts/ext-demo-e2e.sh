@@ -171,4 +171,24 @@ code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/brick-assets/demo_teaser/te
 curl -s "$BASE/brick-assets/demo_teaser/teaser.css" | grep -q 'ext-demo-teaser' || fail "brick css content"
 say "brick asset served"
 
+# --- system settings (Pimcore-style): catalog, retention precedence ---
+SETTINGS=$(curl -s -b "$JAR" "$API/settings")
+echo "$SETTINGS" | grep -q '"key":"versions.keep_steps_documents"' || fail "settings catalog missing: $SETTINGS"
+code=$(curl -s -o /dev/null -w "%{http_code}" -b "$JAR" -X PUT "$API/settings/versions.keep_steps_documents" -H "X-CSRF-Token: $CSRF" \
+  -H "Content-Type: application/json" -d '{"value":15}')
+[ "$code" = "204" ] || fail "setting update = $code"
+SETTING=$(curl -s -b "$JAR" "$API/settings")
+echo "$SETTING" | grep -q '"value":15' || fail "setting value missing"
+code=$(curl -s -o /dev/null -w "%{http_code}" -b "$JAR" -X PUT "$API/settings/versions.keep_steps_documents" -H "X-CSRF-Token: $CSRF" \
+  -H "Content-Type: application/json" -d '{"value":0}')
+[ "$code" = "400" ] || fail "invalid number = $code, want 400"
+# Language fallback rules: unknown code rejected, valid chain accepted.
+code=$(curl -s -o /dev/null -w "%{http_code}" -b "$JAR" -X PUT "$API/languages/de" -H "X-CSRF-Token: $CSRF" \
+  -H "Content-Type: application/json" -d '{"name":"Deutsch","is_default":true,"active":true,"fallbacks":["zz"]}')
+[ "$code" = "400" ] || fail "unknown fallback = $code, want 400"
+code=$(curl -s -o /dev/null -w "%{http_code}" -b "$JAR" -X PUT "$API/languages/de" -H "X-CSRF-Token: $CSRF" \
+  -H "Content-Type: application/json" -d '{"name":"Deutsch","is_default":true,"active":true,"fallbacks":[],"is_mandatory":true}')
+[ "$code" = "200" ] || fail "mandatory de = $code"
+say "system settings, retention and language rules verified"
+
 echo "EXT-DEMO-E2E_OK"
