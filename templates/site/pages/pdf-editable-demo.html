@@ -1,0 +1,8 @@
+{{ define "content" }}
+<section class="roast-section">
+  <h1>PDF-Editable</h1>
+  <p>Im Studio eine PDF-Datei aus den Assets auswählen.</p>
+  <style>object.demo-pdf { width: 100%; height: 500px; }</style>
+  {{ .Doc.PDF "demo_pdf" (dict "class" "demo-pdf") }}
+</section>
+{{ end }}

@@ -1,0 +1,136 @@
+{{ define "content" }}
+<section class="roast-section">
+  <h1>Editable-Testseite</h1>
+  <p>Diese Seite zeigt die aktuell verfügbaren Dokument-Editables. Im Studio lassen sich die Inhalte direkt bearbeiten.</p>
+  <p>Lege im Studio PDF- und Video-Assets oder Referenzziele fest, um auch diese Editables zu testen.</p>
+</section>
+
+<section class="roast-section">
+  <h2>Input</h2>
+  <h3>{{ .Doc.Input "demo_input" (dict "placeholder" "Überschrift eingeben") }}</h3>
+</section>
+
+<section class="roast-section">
+  <h2>Textarea</h2>
+  <div>{{ .Doc.Textarea "demo_textarea" (dict "placeholder" "Mehrzeiligen Text eingeben") }}</div>
+</section>
+
+<section class="roast-section">
+  <h2>WYSIWYG</h2>
+  {{ .Doc.Wysiwyg "demo_wysiwyg" (dict "placeholder" "Text formatieren") }}
+</section>
+
+<section class="roast-section">
+  <h2>Link</h2>
+  {{ .Doc.Link "demo_link" }}
+</section>
+
+<section class="roast-section">
+  <h2>Bild</h2>
+  {{ .Doc.Image "demo_image" (dict "thumbnail" "editables_demo" "title" "Bild aus den Assets auswählen") }}
+</section>
+
+<section class="roast-section">
+  <h2>PDF</h2>
+  <p>Wähle ein PDF-Asset aus. Andere Dateitypen werden abgewiesen.</p>
+  {{ .Doc.PDF "demo_pdf" (dict "class" "demo-pdf") }}
+</section>
+
+<section class="roast-section">
+  <h2>Video</h2>
+  <p>Wähle ein lokales Video-Asset aus.</p>
+  {{ .Doc.Video "demo_video" }}
+</section>
+
+<section class="roast-section">
+  <h2>Snippet</h2>
+  {{ .Doc.Snippet "demo_snippet" }}
+</section>
+
+<section class="roast-section">
+  <h2>Auswahl</h2>
+  {{ if .Doc.Editmode }}
+    {{ .Doc.Select "demo_select" (dict "store" (slice (slice "light" "Hell") (slice "dark" "Dunkel"))) }}
+    <p>Nach dem Speichern zeigt die Vorschau den gewählten Wert.</p>
+  {{ end }}
+  <p>Gespeicherte Auswahl: {{ .Doc.Value "demo_select" }}</p>
+</section>
+
+<section class="roast-section">
+  <h2>Checkbox</h2>
+  {{ .Doc.Checkbox "demo_checkbox" (dict "label" "Zusatzinhalt anzeigen" "class" "demo-checkbox") }}
+  {{ if .Doc.Checked "demo_checkbox" }}
+    <p>Die Checkbox ist aktiviert. Dieser Inhalt ist sichtbar.</p>
+  {{ else }}
+    <p>Die Checkbox ist deaktiviert.</p>
+  {{ end }}
+  {{ if .Doc.Editmode }}<p>Nach dem Speichern wird die Bedingung in der Vorschau aktualisiert.</p>{{ end }}
+</section>
+
+<section class="roast-section">
+  <h2>Mehrfachauswahl</h2>
+  {{ .Doc.Multiselect "demo_multiselect" (dict "store" (slice (slice "coffee" "Kaffee") (slice "tea" "Tee") (slice "cocoa" "Kakao"))) }}
+  <p>Gespeicherte Auswahl: {{ range .Doc.MultiselectValues "demo_multiselect" }}{{ . }} {{ else }}keine{{ end }}</p>
+  {{ if .Doc.Editmode }}<p>Mehrere Optionen mit Strg oder Cmd auswählen.</p>{{ end }}
+</section>
+
+<section class="roast-section">
+  <h2>Zahl</h2>
+  <p>{{ .Doc.Numeric "demo_numeric" (dict "minValue" 0 "maxValue" 100 "decimalPrecision" 2 "defaultValue" "12.5") }}</p>
+</section>
+
+<section class="roast-section">
+  <h2>Datum</h2>
+  <p>{{ .Doc.Date "demo_date" (dict "outputIsoFormat" "DD.MM.YYYY") }}</p>
+</section>
+
+<section class="roast-section">
+  <h2>Tabelle</h2>
+  {{ .Doc.Table "demo_table" (dict "defaults" (dict "data" (slice (slice "Getränk" "Preis") (slice "Kaffee" "4.50")))) }}
+</section>
+
+<section class="roast-section">
+  <h2>Relation</h2>
+  {{ .Doc.Relation "demo_relation" }}
+  {{ $target := .Doc.RelationValue "demo_relation" }}
+  {{ if $target }}<p>Ausgewählt: {{ $target.Type }} #{{ $target.ID }}</p>{{ else }}<p>Kein Ziel ausgewählt.</p>{{ end }}
+</section>
+
+<section class="roast-section">
+  <h2>Mehrfachrelation</h2>
+  {{ .Doc.Relations "demo_relations" }}
+  <ul>
+    {{ range .Doc.RelationsValues "demo_relations" }}
+      <li>{{ .Type }} #{{ .ID }}</li>
+    {{ else }}
+      <li>Keine Ziele ausgewählt.</li>
+    {{ end }}
+  </ul>
+</section>
+
+<section class="roast-section">
+  <h2>Renderlet</h2>
+  {{ .Doc.Renderlet "showcase-note" (dict "label" "Aus einem registrierten Projekt-Renderlet.") }}
+</section>
+
+<section class="roast-section">
+  <h2>Wiederholbarer Block</h2>
+  {{ $sections := .Doc.Block "demo_sections" }}
+  {{ $sections.Marker }}
+  {{ range $sections.Items }}
+    {{ .Marker }}
+    <article>
+      <h3>{{ .Input "heading" (dict "placeholder" "Block-Überschrift") }}</h3>
+      <div>{{ .Textarea "text" (dict "placeholder" "Block-Inhalt") }}</div>
+    </article>
+  {{ else }}
+    <p>Im Studio einen Block hinzufügen und danach speichern, um die Felder zu sehen.</p>
+  {{ end }}
+</section>
+
+<section class="roast-section">
+  <h2>Zeitgesteuerte Area / Bricks</h2>
+  <p>Bricks lassen sich über die Block-Palette einfügen und optional zeitgesteuert ein- und ausblenden.</p>
+  {{ .Doc.ScheduledBlock "demo" }}
+</section>
+{{ end }}
