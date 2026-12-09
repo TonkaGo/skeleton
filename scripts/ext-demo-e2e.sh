@@ -152,6 +152,11 @@ code=$(curl -s -o /dev/null -w "%{http_code}" -b "$JAR" -X PUT "$API/sites/1" -H
 say "page published"
 RENDER=$(curl -s "$BASE/ext-demo")
 echo "$RENDER" | grep -q 'ext-demo-quote' || { echo "render: $RENDER" >&2; fail "custom editable render missing"; }
+# Editmode preview carries the studio marker with the declared widget kind.
+PREVIEW=$(curl -s -b "$JAR" "$API/documents/$DOC_ID/preview")
+echo "$PREVIEW" | grep -q 'data-tonkago-editable="quote"' || fail "preview marker missing"
+echo "$PREVIEW" | grep -q 'data-tonkago-editor-kind="textarea"' || fail "editor kind marker missing"
+say "editor kind marker in preview"
 echo "$RENDER" | grep -q 'ext-demo-teaser' || fail "brick render missing"
 echo "$RENDER" | grep -q '/brick-assets/demo_teaser/teaser.css' || { echo "render: $RENDER" >&2; fail "brick css url missing"; }
 say "custom editable + css brick rendered"
