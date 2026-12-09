@@ -94,6 +94,12 @@ code=$(curl -s -o /dev/null -w "%{http_code}" -b "$JAR" -X POST "$BASE/admin/plu
 [ "$code" = "403" ] || fail "plugin POST without CSRF = $code, want 403"
 say "admin area + nav group + permission + CSRF"
 
+# --- native studio module (D4): manifest pointer + module file ---
+echo "$PLUGINS" | grep -q '"studio_module":"/studio-module.js"' || fail "studio_module missing: $PLUGINS"
+MODULE=$(curl -s -b "$JAR" "$BASE/admin/plugins/demo/studio-module.js")
+echo "$MODULE" | grep -q 'registerTab' || fail "studio module content: $MODULE"
+say "native studio module served"
+
 # --- field type descriptor ---
 TYPES=$(curl -s -b "$JAR" "$API/fieldtypes")
 echo "$TYPES" | grep -q '"name":"demo_color"' || fail "field type missing: $TYPES"
