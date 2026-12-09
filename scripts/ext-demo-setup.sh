@@ -22,6 +22,7 @@ cat > "$EDITABLES_DIR/demo_quote/brick.json" <<'EOF'
 {
   "key": "demo_quote",
   "label": "Zitat (Demo)",
+  "editor_kind": "textarea",
   "fields": [
     { "name": "text", "type": "input", "label": "Zitat" }
   ]
