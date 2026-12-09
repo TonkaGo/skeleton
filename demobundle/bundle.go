@@ -15,6 +15,7 @@ import (
 	"context"
 	"fmt"
 	"html/template"
+	"io"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -62,6 +63,7 @@ func (b *demoBundle) Manifest() tonkago.BundleManifest {
 		Routes: []tonkago.BundleRoute{
 			{Method: "GET", Path: "/index"},
 		},
+		StudioModule: "/studio-module.js",
 	}
 }
 
@@ -71,8 +73,49 @@ func (b *demoBundle) Manifest() tonkago.BundleManifest {
 func (b *demoBundle) AdminHandler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /admin/plugins/demo/index", b.adminIndex)
+	mux.HandleFunc("GET /admin/plugins/demo/studio-module.js", b.studioModule)
 	return mux
 }
+
+// studioModule serves the native studio module of the bundle (ES
+// module, no build step; the studio imports it at startup).
+func (b *demoBundle) studioModule(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+	_, _ = io.WriteString(w, studioModuleJS)
+}
+
+// studioModuleJS registers a native tab, a navigation entry, a tree
+// context-menu item and a demo_color widget through the studio SDK
+// (ARCHITECTURE.md §Erweiterbarkeit, D4).
+const studioModuleJS = `// TonkaGo studio module of the demo bundle (plain ES module).
+export function init(sdk) {
+  sdk.registerTab({
+    kind: "demo-native",
+    title: "Demo (native)",
+    render(sdk) {
+      const { h } = sdk;
+      return h("div", { className: "demo-native-tab" },
+        h("h2", null, "Demo-Bundle (native UI)"),
+        h("p", null, "Dieses Tab kommt aus dem Demo-Bundle — ohne Iframe."),
+        h("button", { type: "button", onClick: () => sdk.toast("Hallo aus dem nativen Modul", "success") }, "Toast zeigen")
+      );
+    },
+  });
+  sdk.registerNav({ key: "demo-native", label: "Demo (native)", icon: "extension", module: "demo-native", parent: "extensions" });
+  sdk.registerContextMenu({
+    kind: "object",
+    label: "Demo-Info (Bundle)",
+    action(node) {
+      sdk.toast("Objekt " + node.key + " (" + node.path + ")", "info");
+    },
+  });
+  sdk.registerFieldWidget("demo_color", function (field, value, onChange) {
+    const options = [""].concat(field.options || []);
+    return sdk.h("select", { value: value, onChange: function (event) { onChange(event.target.value); } },
+      options.map(function (option) { return sdk.h("option", { key: option, value: option }, option || "–"); }));
+  });
+}
+`
 
 var adminPage = template.Must(template.New("index").Parse(`<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><title>Demo-Bundle</title></head>
