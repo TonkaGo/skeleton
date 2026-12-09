@@ -1,0 +1,16 @@
+{{ define "content" }}
+<section class="roast-section">
+  <h1>Video- und Snippet-Editable</h1>
+  <p>Wähle im Studio ein lokales Video-Asset aus. Das Snippet darunter wird als eigenes Dokument gerendert.</p>
+  <div class="editable-demo-video">
+    {{ .Doc.Video "demo_video" }}
+  </div>
+  {{ .Doc.Renderlet "showcase-note" (dict "label" "Aus einem registrierten Projekt-Renderlet.") }}
+  <h2>Geplante Inhalte</h2>
+  <p>Bricks in diesem Bereich lassen sich zeitgesteuert ein- und ausblenden.</p>
+  {{ .Doc.ScheduledBlock "campaign" }}
+  <div class="editable-demo-snippet">
+    {{ .Doc.Snippet "demo_snippet" }}
+  </div>
+</section>
+{{ end }}

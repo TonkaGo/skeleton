@@ -31,6 +31,29 @@ TONKAGO_USER_PASSWORD=... go run ./cmd/tonkago user create admin admin@example.t
 go run ./cmd/tonkago serve
 ```
 
+For an editable showcase, run `scripts/demo-editables-setup.sh` with
+`TONKAGO_BASE`, `TONKAGO_USER` and `TONKAGO_PASSWORD` set. It creates a new
+`editables-demo` document and does not replace an existing one. The template
+shows the core editables, including input, textarea, WYSIWYG, link, image,
+PDF, video, snippet, select, checkbox, multiselect, numeric, date, table,
+relations, renderlet, scheduled bricks and a repeated `.Doc.Block`. Numeric
+bounds, precision and required are checked by Studio, not enforced by the
+server. Date is a calendar date with limited output formats. A matching
+Core/Studio build is required. The script creates a generated PNG, an
+`editables_demo` thumbnail preset and a reusable snippet; setup is not
+transactional, so an error may leave these resources behind. PDF and video
+start empty; select a local asset in the Studio. The Renderlet is a
+registered read-only project callback and cannot choose arbitrary URLs or
+controller actions.
+
+For a separate focused Video/Snippet/Renderlet/ScheduledBlock page, run
+`bash scripts/demo-embedded-editables-setup.sh`. The additional page and
+snippet are created only if their keys are unused.
+
+`templates/site/pages/pdf-editable-demo.html` is an additional standalone
+PDF example. Only actual PDF assets are accepted. Document conversion and
+ReferenceCMS PDF thumbnail/upload options are not implemented.
+
 Working on the core at the same time? Uncomment the `replace` line in
 `go.mod` and point it at your local core checkout — every core edit
 takes effect immediately. Publishing a change: tag a new core version,
