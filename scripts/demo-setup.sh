@@ -259,7 +259,7 @@ JSON
 )
 DISCOUNT_DEFINITION=$(cat <<'JSON'
 {"fields":[
- {"name":"type","type":"select","options":["quantity","period","code"],"required":true},
+ {"name":"kind","type":"select","options":["quantity","period","code"],"required":true},
  {"name":"percent","type":"number","required":true},
  {"name":"min_quantity","type":"number"},
  {"name":"valid_from","type":"date"},
@@ -274,6 +274,10 @@ ORDER_DEFINITION=$(cat <<'JSON'
  {"name":"product","type":"input","required":true},
  {"name":"quantity","type":"number","required":true},
  {"name":"price","type":"number"},
+ {"name":"unit_price","type":"number"},
+ {"name":"discounts","type":"input"},
+ {"name":"code","type":"input"},
+ {"name":"currency","type":"input"},
  {"name":"status","type":"select","options":["open","requested","confirmed","paid","shipped","cancelled","refunded"]},
  {"name":"name","type":"input","required":true},
  {"name":"email","type":"email","required":true},
