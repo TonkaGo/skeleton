@@ -10,8 +10,14 @@ import (
 
 type newsletterTemplateDoc struct{}
 
-func (newsletterTemplateDoc) Input(string, map[string]any) string   { return "Title" }
-func (newsletterTemplateDoc) Wysiwyg(string, map[string]any) string { return "Content" }
+func (newsletterTemplateDoc) Editable() newsletterTemplateEditables {
+	return newsletterTemplateEditables{}
+}
+
+type newsletterTemplateEditables struct{}
+
+func (newsletterTemplateEditables) Input(string, ...map[string]any) string   { return "Title" }
+func (newsletterTemplateEditables) Wysiwyg(string, ...map[string]any) string { return "Content" }
 
 func TestNewsletterTemplateUnsubscribeLink(t *testing.T) {
 	source, err := os.ReadFile("../../templates/site/emails/newsletter.html")

@@ -1,7 +1,7 @@
 {{ define "content" }}
 <section class="roast-section">
-  <h1>{{ .Doc.Input "headline" (dict "placeholder" "Überschrift …") }}</h1>
-  {{ .Doc.Wysiwyg "intro" (dict "placeholder" "Einleitung …") }}
+  <h1>{{ .Doc.Editable.Input "headline" (dict "placeholder" "Überschrift …") }}</h1>
+  {{ .Doc.Editable.Wysiwyg "intro" (dict "placeholder" "Einleitung …") }}
   <h2>Objekte aus dem Controller</h2>
   {{ if .Controller.Articles.Items }}
     <ul>

@@ -5,7 +5,7 @@
 //
 //  1. an admin area with its own navigation group and permission,
 //  2. a custom object field type (demo_color) with a select widget,
-//  3. a custom editable type (demo_quote) for disk setup + .Doc.Custom,
+//  3. a custom editable type (demo_quote) for disk setup + .Doc.Editable.Custom,
 //  4. a Before-publish veto for a guarded object class,
 //  5. a background worker,
 //  6. a public route under /b/demo/.

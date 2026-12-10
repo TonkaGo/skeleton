@@ -1,8 +1,8 @@
 {{ define "content" }}
 <section class="roast-section">
-  <span class="roast-kicker">{{ .Doc.Input "kicker" (dict "placeholder" "Kicker …") }}</span>
-  <h1>{{ .Doc.Input "headline" (dict "placeholder" "Überschrift …") }}</h1>
-  {{ .Doc.Wysiwyg "intro" (dict "placeholder" "Einleitung mit Titel und Text …") }}
+  <span class="roast-kicker">{{ .Doc.Editable.Input "kicker" (dict "placeholder" "Kicker …") }}</span>
+  <h1>{{ .Doc.Editable.Input "headline" (dict "placeholder" "Überschrift …") }}</h1>
+  {{ .Doc.Editable.Wysiwyg "intro" (dict "placeholder" "Einleitung mit Titel und Text …") }}
 
   <h2>Kontakt</h2>
   {{ if .Form.Flash }}<p class="roast-note"><strong>{{ .Form.Flash }}</strong></p>{{ end }}
