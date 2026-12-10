@@ -230,9 +230,42 @@ SHOP_DEFINITION=$(cat <<'JSON'
 {"fields":[
  {"name":"title","type":"input","required":true},
  {"name":"description","type":"textarea"},
- {"name":"price","type":"number","required":true},
+ {"name":"prices","type":"number","required":true},
+ {"name":"stock","type":"number","required":true},
+ {"name":"images","type":"assets"},
+ {"name":"active","type":"checkbox"},
+ {"name":"product_type","type":"select","options":["kauf","vermietung"],"required":true},
+ {"name":"categories","type":"multiselect"}
+]}
+JSON
+)
+CATEGORY_DEFINITION=$(cat <<'JSON'
+{"fields":[
+ {"name":"title","type":"input","required":true},
+ {"name":"description","type":"textarea"}
+]}
+JSON
+)
+VARIANT_DEFINITION=$(cat <<'JSON'
+{"fields":[
+ {"name":"sku","type":"input","required":true},
+ {"name":"title","type":"input","required":true},
+ {"name":"prices","type":"number"},
  {"name":"stock","type":"number"},
+ {"name":"ean","type":"input"},
  {"name":"active","type":"checkbox"}
+]}
+JSON
+)
+DISCOUNT_DEFINITION=$(cat <<'JSON'
+{"fields":[
+ {"name":"type","type":"select","options":["quantity","period","code"],"required":true},
+ {"name":"percent","type":"number","required":true},
+ {"name":"min_quantity","type":"number"},
+ {"name":"valid_from","type":"date"},
+ {"name":"valid_to","type":"date"},
+ {"name":"code","type":"input"},
+ {"name":"active","type":"checkbox","required":true}
 ]}
 JSON
 )
@@ -241,16 +274,19 @@ ORDER_DEFINITION=$(cat <<'JSON'
  {"name":"product","type":"input","required":true},
  {"name":"quantity","type":"number","required":true},
  {"name":"price","type":"number"},
- {"name":"status","type":"select","options":["open","paid","shipped","cancelled","refunded"]},
+ {"name":"status","type":"select","options":["open","requested","confirmed","paid","shipped","cancelled","refunded"]},
  {"name":"name","type":"input","required":true},
  {"name":"email","type":"email","required":true},
  {"name":"address","type":"textarea","required":true}
 ]}
 JSON
 )
-ensure_class "shop_product" "Shop-Produkt" "$SHOP_DEFINITION"
-ensure_class "shop_order" "Shop-Bestellung" "$ORDER_DEFINITION"
-say "shop classes ensured"
+ensure_class "shop_product" "ShopProdukt" "$SHOP_DEFINITION"
+ensure_class "shop_category" "ShopCategory" "$CATEGORY_DEFINITION"
+ensure_class "shop_variant" "ShopVariant" "$VARIANT_DEFINITION"
+ensure_class "shop_discount" "ShopDiscount" "$DISCOUNT_DEFINITION"
+ensure_class "shop_order" "ShopBestellung" "$ORDER_DEFINITION"
+say "shop classes ensured (product, category, variant, discount, order)"
 
 # --- shop pages (catalog, product, checkout) ---
 SHOP_ID=$(ensure_page "shop" "site/pages/shop-catalog.html" "Shop")
@@ -265,13 +301,22 @@ PRODUCT_BODY=$(curl -s -b "$JAR" "$API/objects?path=$PRODUCT_PATH" || true)
 if ! echo "$PRODUCT_BODY" | grep -q "\"path\":\"$PRODUCT_PATH\""; then
   curl -s -o /dev/null -b "$JAR" -X POST "$API/objects" -H "X-CSRF-Token: $CSRF" \
     -H "Content-Type: application/json" \
-    -d '{"kind":"object","key":"bohne-250g","class":"shop_product","data":{"title":"Tonka-Bohne 250g","description":"Rund, süßlich, mit Vanille-Ton.","price":"24.50","stock":"25","active":true}}' \
+    -d '{"kind":"object","key":"bohne-250g","class":"shop_product","data":{"title":"Tonka-Bohne 250g","description":"Rund, süßlich, mit Vanille-Ton.","prices":{"CHF":2450},"stock":25,"active":true,"product_type":"kauf","categories":"bohnen"}}' \
     || fail "product create bohne-250g"
   curl -s -o /dev/null -b "$JAR" -X POST "$API/objects" -H "X-CSRF-Token: $CSRF" \
     -H "Content-Type: application/json" \
-    -d '{"kind":"object","key":"espresso-1kg","class":"shop_product","data":{"title":"Espresso-Mischung 1kg","description":"Kleine Chargen, große Aromen.","price":"62.00","stock":"10","active":true}}' \
+    -d '{"kind":"object","key":"espresso-1kg","class":"shop_product","data":{"title":"Espresso-Mischung 1kg","description":"Kleine Chargen, große Aromen.","prices":{"CHF":6200,"EUR":5900},"stock":10,"active":true,"product_type":"kauf","categories":"bohnen"}}' \
     || fail "product create espresso-1kg"
   say "shop products created (publish them in the studio or via API)"
+  # Category folder + one category object (idempotent by path/key).
+  CATEGORY_FOLDER=$(curl -s -b "$JAR" -X POST "$API/objects" -H "X-CSRF-Token: $CSRF" \
+    -H "Content-Type: application/json" \
+    -d '{"kind":"folder","key":"shop-kategorien"}' | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
+  curl -s -o /dev/null -b "$JAR" -X POST "$API/objects" -H "X-CSRF-Token: $CSRF" \
+    -H "Content-Type: application/json" \
+    -d '{"kind":"object","key":"bohnen","class":"shop_category","data":{"title":"Kaffeebohnen","description":"Ganze Bohnen und Mahlkaffee."}}' \
+    || fail "category create bohnen"
+  say "shop category bohnen created"
 else
   say "shop products already present"
 fi
