@@ -29,6 +29,7 @@ func main() {
 		tonkago.WithPageFormController("site/pages/shop-checkout.html", shop.Registrations()[2].Controller, shop.Registrations()[2].Form),
 		tonkago.WithPageFormController("site/pages/shop-cart.html", shop.Registrations()[3].Controller, shop.Registrations()[3].Form),
 		tonkago.WithPageFormController("site/pages/shop-confirm.html", shop.Registrations()[4].Controller, shop.Registrations()[4].Form),
+		tonkago.WithPageFormController("site/pages/shop-rental.html", shop.Registrations()[5].Controller, shop.Registrations()[5].Form),
 	); err != nil {
 		fmt.Fprintln(os.Stderr, "Error:", err)
 		os.Exit(1)
