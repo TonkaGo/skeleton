@@ -298,6 +298,16 @@ RESERVATION_DEFINITION=$(cat <<JSONEOF
  {"name":"price","type":"number"},
  {"name":"currency","type":"input"},
  {"name":"status","type":"select","options":["requested","confirmed","paid","shipped","cancelled","expired"]},
+ {"name":"name","type":"input"},
+ {"name":"email","type":"email"},
+ {"name":"address","type":"textarea"}
+]}
+JSONEOF
+)
+RESERVATION_CONTACT_DEFINITION=$(cat <<JSONEOF
+{"fields":[
+ {"name":"reservation","type":"input","required":true},
+ {"name":"product","type":"input"},
  {"name":"name","type":"input","required":true},
  {"name":"email","type":"email","required":true},
  {"name":"address","type":"textarea","required":true}
@@ -337,6 +347,7 @@ ensure_class "shop_order" "ShopBestellung" "$ORDER_DEFINITION"
 ensure_class "shop_shipping" "ShopVersand" "$SHIPPING_DEFINITION"
 ensure_class "shop_customer" "ShopKunde" "$CUSTOMER_DEFINITION"
 ensure_class "shop_reservation" "ShopReservierung" "$RESERVATION_DEFINITION"
+ensure_class "shop_reservation_contact" "ShopReservierungKontakt" "$RESERVATION_CONTACT_DEFINITION"
 say "shop classes ensured (product, category, variant, discount, order)"
 
 # --- shop pages (catalog, product, checkout) ---

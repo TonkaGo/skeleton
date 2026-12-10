@@ -53,15 +53,19 @@ func TestContactTemplateEscapesValuesAndDisablesPreview(t *testing.T) {
 // with the same signatures the template uses).
 type fakeDocRender struct{}
 
-func (fakeDocRender) Input(string, map[string]any) string    { return "" }
-func (fakeDocRender) Wysiwyg(string, map[string]any) string  { return "" }
-func (fakeDocRender) Textarea(string, map[string]any) string { return "" }
-func (fakeDocRender) Link(string, map[string]any) string     { return "" }
-func (fakeDocRender) Image(string, map[string]any) string    { return "" }
-func (fakeDocRender) Select(string, map[string]any) string   { return "" }
-func (fakeDocRender) Area(string) string                     { return "" }
-func (fakeDocRender) Value(string) any                       { return "" }
-func (fakeDocRender) Editmode() bool                         { return false }
+func (fakeDocRender) Editable() fakeDocEditables { return fakeDocEditables{} }
+func (fakeDocRender) Editmode() bool             { return false }
+
+type fakeDocEditables struct{}
+
+func (fakeDocEditables) Input(string, ...map[string]any) string    { return "" }
+func (fakeDocEditables) Wysiwyg(string, ...map[string]any) string  { return "" }
+func (fakeDocEditables) Textarea(string, ...map[string]any) string { return "" }
+func (fakeDocEditables) Link(string, ...map[string]any) string     { return "" }
+func (fakeDocEditables) Image(string, ...map[string]any) string    { return "" }
+func (fakeDocEditables) Select(string, ...map[string]any) string   { return "" }
+func (fakeDocEditables) Area(string) string                        { return "" }
+func (fakeDocEditables) Value(string) any                          { return "" }
 
 func TestDemoFormTemplateCombinesEditablesAndForm(t *testing.T) {
 	source, err := os.ReadFile("../../templates/site/pages/demo-form.html")

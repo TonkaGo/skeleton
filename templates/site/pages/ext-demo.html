@@ -1,9 +1,9 @@
 {{ define "content" }}
-{{/* Erweiterbarkeits-Demo: Custom-Editable (.Doc.Custom), Brick mit
+{{/* Erweiterbarkeits-Demo: Custom-Editable (.Doc.Editable.Custom), Brick mit
      eigenem CSS (Manifest css/scripts) und die Assets-Liste. */}}
 <section class="roast-section">
   <h1>Erweiterbarkeits-Demo</h1>
-  {{ .Doc.Custom "demo_quote" "quote" (dict "placeholder" "Zitat …") }}
+  {{ .Doc.Editable.Custom "demo_quote" "quote" (dict "placeholder" "Zitat …") }}
   <div class="ext-demo-assets">
     {{ $css := .Doc.BrickCSS }}
     {{ if $css }}<ul class="ext-demo-css">{{ range $css }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
@@ -12,6 +12,6 @@
   </div>
 </section>
 <section class="roast-section">
-  {{ .Doc.Area "main" }}
+  {{ .Doc.Editable.Area "main" }}
 </section>
 {{ end }}
