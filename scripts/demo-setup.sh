@@ -223,6 +223,8 @@ if [ -d "$SHOP_TEMPLATE_ROOT" ]; then
   cp -f "$SHOP_TEMPLATE_ROOT/pages/shop-catalog.html" "$SKELETON_ROOT/templates/site/pages/"
   cp -f "$SHOP_TEMPLATE_ROOT/pages/shop-product.html" "$SKELETON_ROOT/templates/site/pages/"
   cp -f "$SHOP_TEMPLATE_ROOT/pages/shop-checkout.html" "$SKELETON_ROOT/templates/site/pages/"
+  cp -f "$SHOP_TEMPLATE_ROOT/pages/shop-cart.html" "$SKELETON_ROOT/templates/site/pages/"
+  cp -f "$SHOP_TEMPLATE_ROOT/pages/shop-confirm.html" "$SKELETON_ROOT/templates/site/pages/"
   cp -f "$SHOP_TEMPLATE_ROOT/emails/shop-order-confirm.html" "$SKELETON_ROOT/templates/site/emails/"
   say "shop templates copied from TonkaGoShop"
 fi
@@ -278,6 +280,7 @@ ORDER_DEFINITION=$(cat <<'JSON'
  {"name":"discounts","type":"input"},
  {"name":"code","type":"input"},
  {"name":"currency","type":"input"},
+ {"name":"cart_items","type":"fieldcollection","options":["position"]},
  {"name":"status","type":"select","options":["open","requested","confirmed","paid","shipped","cancelled","refunded"]},
  {"name":"name","type":"input","required":true},
  {"name":"email","type":"email","required":true},
@@ -285,6 +288,10 @@ ORDER_DEFINITION=$(cat <<'JSON'
 ]}
 JSON
 )
+# --- shop cart position field collection (deep-validated by the core) ---
+curl -s -o /dev/null -b "$JAR" -X POST "$API/fieldcollections" -H "X-CSRF-Token: $CSRF" \
+  -H "Content-Type: application/json" \
+  -d '{"key":"position","title":"Shop-Position","fields":{"fields":[{"name":"product","type":"input","required":true},{"name":"title","type":"input"},{"name":"quantity","type":"number","required":true},{"name":"unit_price","type":"number","required":true},{"name":"price","type":"number","required":true},{"name":"discounts","type":"input"}]}}' || true
 ensure_class "shop_product" "ShopProdukt" "$SHOP_DEFINITION"
 ensure_class "shop_category" "ShopCategory" "$CATEGORY_DEFINITION"
 ensure_class "shop_variant" "ShopVariant" "$VARIANT_DEFINITION"
@@ -296,6 +303,8 @@ say "shop classes ensured (product, category, variant, discount, order)"
 SHOP_ID=$(ensure_page "shop" "site/pages/shop-catalog.html" "Shop")
 SHOP_PRODUCT_ID=$(ensure_page "shop/produkt" "site/pages/shop-product.html" "Produkt")
 SHOP_CHECKOUT_ID=$(ensure_page "shop/bestellung" "site/pages/shop-checkout.html" "Bestellung")
+SHOP_CART_ID=$(ensure_page "shop/warenkorb" "site/pages/shop-cart.html" "Warenkorb")
+SHOP_CONFIRM_ID=$(ensure_page "shop/bestaetigung" "site/pages/shop-confirm.html" "Bestätigung")
 say "shop pages: /shop (Dokument $SHOP_ID), /shop/produkt ($SHOP_PRODUCT_ID), /shop/bestellung ($SHOP_CHECKOUT_ID)"
 
 # --- two demo products under /shop (idempotent by key) ---
