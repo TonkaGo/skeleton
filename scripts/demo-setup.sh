@@ -225,6 +225,7 @@ if [ -d "$SHOP_TEMPLATE_ROOT" ]; then
   cp -f "$SHOP_TEMPLATE_ROOT/pages/shop-checkout.html" "$SKELETON_ROOT/templates/site/pages/"
   cp -f "$SHOP_TEMPLATE_ROOT/pages/shop-cart.html" "$SKELETON_ROOT/templates/site/pages/"
   cp -f "$SHOP_TEMPLATE_ROOT/pages/shop-confirm.html" "$SKELETON_ROOT/templates/site/pages/"
+  cp -f "$SHOP_TEMPLATE_ROOT/pages/shop-rental.html" "$SKELETON_ROOT/templates/site/pages/"
   cp -f "$SHOP_TEMPLATE_ROOT/emails/shop-order-confirm.html" "$SKELETON_ROOT/templates/site/emails/"
   say "shop templates copied from TonkaGoShop"
 fi
@@ -287,6 +288,22 @@ ORDER_DEFINITION=$(cat <<'JSON'
  {"name":"address","type":"textarea","required":true}
 ]}
 JSON
+RESERVATION_DEFINITION=$(cat <<JSONEOF
+{"fields":[
+ {"name":"product","type":"input","required":true},
+ {"name":"title","type":"input"},
+ {"name":"from_date","type":"date","required":true},
+ {"name":"to_date","type":"date","required":true},
+ {"name":"days","type":"number"},
+ {"name":"price","type":"number"},
+ {"name":"currency","type":"input"},
+ {"name":"status","type":"select","options":["requested","confirmed","paid","shipped","cancelled","expired"]},
+ {"name":"name","type":"input","required":true},
+ {"name":"email","type":"email","required":true},
+ {"name":"address","type":"textarea","required":true}
+]}
+JSONEOF
+)
 )
 # --- shop cart position field collection (deep-validated by the core) ---
 curl -s -o /dev/null -b "$JAR" -X POST "$API/fieldcollections" -H "X-CSRF-Token: $CSRF" \
@@ -297,6 +314,7 @@ ensure_class "shop_category" "ShopCategory" "$CATEGORY_DEFINITION"
 ensure_class "shop_variant" "ShopVariant" "$VARIANT_DEFINITION"
 ensure_class "shop_discount" "ShopDiscount" "$DISCOUNT_DEFINITION"
 ensure_class "shop_order" "ShopBestellung" "$ORDER_DEFINITION"
+ensure_class "shop_reservation" "ShopReservierung" "$RESERVATION_DEFINITION"
 say "shop classes ensured (product, category, variant, discount, order)"
 
 # --- shop pages (catalog, product, checkout) ---
@@ -305,6 +323,7 @@ SHOP_PRODUCT_ID=$(ensure_page "shop/produkt" "site/pages/shop-product.html" "Pro
 SHOP_CHECKOUT_ID=$(ensure_page "shop/bestellung" "site/pages/shop-checkout.html" "Bestellung")
 SHOP_CART_ID=$(ensure_page "shop/warenkorb" "site/pages/shop-cart.html" "Warenkorb")
 SHOP_CONFIRM_ID=$(ensure_page "shop/bestaetigung" "site/pages/shop-confirm.html" "Bestätigung")
+SHOP_RENTAL_ID=$(ensure_page "shop/vermietung" "site/pages/shop-rental.html" "Vermietung")
 say "shop pages: /shop (Dokument $SHOP_ID), /shop/produkt ($SHOP_PRODUCT_ID), /shop/bestellung ($SHOP_CHECKOUT_ID)"
 
 # --- two demo products under /shop (idempotent by key) ---
