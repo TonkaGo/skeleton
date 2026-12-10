@@ -309,11 +309,33 @@ JSONEOF
 curl -s -o /dev/null -b "$JAR" -X POST "$API/fieldcollections" -H "X-CSRF-Token: $CSRF" \
   -H "Content-Type: application/json" \
   -d '{"key":"position","title":"Shop-Position","fields":{"fields":[{"name":"product","type":"input","required":true},{"name":"title","type":"input"},{"name":"quantity","type":"number","required":true},{"name":"unit_price","type":"number","required":true},{"name":"price","type":"number","required":true},{"name":"discounts","type":"input"}]}}' || true
+SHIPPING_DEFINITION=$(cat <<'JSON'
+{"fields":[
+ {"name":"title","type":"input","localized":true,"required":true},
+ {"name":"price","type":"number"},
+ {"name":"currency","type":"input"},
+ {"name":"pickup","type":"checkbox"},
+ {"name":"weight_grid","type":"textarea"},
+ {"name":"active","type":"checkbox"}
+]}
+JSON
+)
+CUSTOMER_DEFINITION=$(cat <<'JSON'
+{"fields":[
+ {"name":"name","type":"input","required":true},
+ {"name":"email","type":"email","required":true},
+ {"name":"address","type":"textarea","required":true},
+ {"name":"billing_address","type":"textarea"}
+]}
+JSON
+)
 ensure_class "shop_product" "ShopProdukt" "$SHOP_DEFINITION"
 ensure_class "shop_category" "ShopCategory" "$CATEGORY_DEFINITION"
 ensure_class "shop_variant" "ShopVariant" "$VARIANT_DEFINITION"
 ensure_class "shop_discount" "ShopDiscount" "$DISCOUNT_DEFINITION"
 ensure_class "shop_order" "ShopBestellung" "$ORDER_DEFINITION"
+ensure_class "shop_shipping" "ShopVersand" "$SHIPPING_DEFINITION"
+ensure_class "shop_customer" "ShopKunde" "$CUSTOMER_DEFINITION"
 ensure_class "shop_reservation" "ShopReservierung" "$RESERVATION_DEFINITION"
 say "shop classes ensured (product, category, variant, discount, order)"
 
