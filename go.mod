@@ -1,6 +1,6 @@
 module github.com/TonkaGo/skeleton
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/TonkaGo/TonkaGoNewsletter v0.0.0
