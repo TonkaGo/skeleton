@@ -1,0 +1,54 @@
+{{ define "content" }}
+{{/* Testseite: alle im Core platzierbaren Editables (Pimcore-Abgleich). */}}
+<section>
+  <h1>{{ .Doc.Editable.Input "demo_title" (dict "placeholder" "Input (demo_title)") }}</h1>
+
+  <h2>Text</h2>
+  <p>{{ .Doc.Editable.Textarea "demo_textarea" (dict "placeholder" "Textarea …") }}</p>
+
+  <h3>Wysiwyg</h3>
+  <div>{{ .Doc.Editable.Wysiwyg "demo_wysiwyg" (dict "placeholder" "Wysiwyg …") }}</div>
+
+  <div class="admin-settings">Select: {{ .Doc.Editable.Select "demo_select" (dict "store" (slice (slice "eins" "Option eins") (slice "zwei" "Option zwei") (slice "drei" "Option drei")) "defaultValue" "eins") }} (Wert: {{ .Doc.Editable.Value "demo_select" }})</div>
+
+  <h2>Medien &amp; Links</h2>
+  <h3>Image</h3>
+  {{ .Doc.Editable.Image "demo_image" (dict "thumbnail" "teaser" "title" "Bild hierher ziehen") }}
+
+  <h3>Link</h3>
+  <p>{{ .Doc.Editable.Link "demo_link" (dict "class" "btn") }}</p>
+
+  <h3>Video</h3>
+  {{ .Doc.Editable.Custom "core/video" "demo_video" }}
+
+  <h3>PDF</h3>
+  {{ .Doc.Editable.Custom "core/pdf" "demo_pdf" }}
+
+  <h3>Snippet</h3>
+  {{ .Doc.Editable.Custom "core/snippet" "demo_snippet" }}
+
+  <h3>Renderlet</h3>
+  {{ .Doc.Editable.Custom "core/renderlet" "demo_renderlet" }}
+
+  <h3>Checkbox</h3>
+  <label>{{ .Doc.Editable.Custom "core/checkbox" "demo_checkbox" }} Demo-Checkbox</label>
+
+  <h3>Datum</h3>
+  {{ .Doc.Editable.Custom "core/date" "demo_date" }}
+
+  <h3>Numerisch</h3>
+  {{ .Doc.Editable.Custom "core/numeric" "demo_numeric" }}
+
+  <h3>Mehrfachauswahl</h3>
+  {{ .Doc.Editable.Custom "core/multiselect" "demo_multiselect" }}
+
+  <h3>Relation</h3>
+  {{ .Doc.Editable.Custom "core/relation" "demo_relation" }}
+
+  <h3>Relationen</h3>
+  {{ .Doc.Editable.Custom "core/relations" "demo_relations" }}
+
+  <h2>Bereich (Area)</h2>
+  {{ .Doc.Editable.Area "testmain" }}
+</section>
+{{ end }}

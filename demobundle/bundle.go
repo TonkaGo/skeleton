@@ -64,6 +64,9 @@ func (b *demoBundle) Manifest() tonkago.BundleManifest {
 			{Method: "GET", Path: "/index"},
 		},
 		StudioModule: "/studio-module.js",
+		// The demo-quote brick ships inside this bundle (bricks.go);
+		// a project bricks/demo-quote folder overrides it.
+		BrickKeys: []string{"demo-quote"},
 	}
 }
 
