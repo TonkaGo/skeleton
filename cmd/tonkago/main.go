@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 
+	tonkagoai "github.com/TonkaGo/TonkaGoAI"
 	newsletter "github.com/TonkaGo/TonkaGoNewsletter"
 	tonkagoshop "github.com/TonkaGo/TonkaGoShop"
 	shop "github.com/TonkaGo/TonkaGoShop/shop"
@@ -18,6 +19,7 @@ func main() {
 	if err := tonkago.Run(os.Args[1:], os.Stdout,
 		tonkago.WithBundle(tonkagoshop.Bundle()),
 		tonkago.WithBundle(newsletter.Bundle()),
+		tonkago.WithBundle(tonkagoai.Bundle()),
 		tonkago.WithBundle(demobundle.Bundle()),
 		tonkago.WithPageController("site/pages/controller-demo.html", controllerDemo),
 		tonkago.WithPageFormController("site/pages/contact-demo.html", contactPage, contactForm),
