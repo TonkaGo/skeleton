@@ -3,6 +3,7 @@ module github.com/TonkaGo/skeleton
 go 1.27.5
 
 require (
+	github.com/TonkaGo/TonkaGoAI v0.0.0
 	github.com/TonkaGo/TonkaGoNewsletter v0.0.0
 	github.com/TonkaGo/TonkaGoShop v0.0.0
 	github.com/tonkago/tonkago v0.1.0
@@ -37,3 +38,5 @@ replace github.com/tonkago/tonkago => ../tonkago
 replace github.com/TonkaGo/TonkaGoNewsletter => ../TonkaGoNewsletter
 
 replace github.com/TonkaGo/TonkaGoShop => ../TonkaGoShop
+
+replace github.com/TonkaGo/TonkaGoAI => ../TonkaGoAI
