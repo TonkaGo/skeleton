@@ -1,5 +1,5 @@
 # Builds the project binary from the core module dependency.
-FROM golang:1.25-bookworm AS build
+FROM golang:1.27-bookworm AS build
 WORKDIR /src
 ENV GOPRIVATE=github.com/TonkaGo/*
 COPY go.mod go.sum ./
