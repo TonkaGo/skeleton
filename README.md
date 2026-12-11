@@ -10,13 +10,16 @@ templates, controllers and `scripts/demo-setup.sh` (which creates the demo
 and form pages, shop products and confirmation documents in a running
 instance) are part of that initial load. Live projects evolve separately
 afterwards; shared reusable functionality belongs in bundles
-(TonkaGoShop, TonkaGoNewsletter), not here. The core and the studio never
+(TonkaGoShop, TonkaGoNewsletter, TonkaGoAI), not here. All three are
+registered in `cmd/tonkago/main.go` and load in the studio. The core and the studio never
 ship project demos.
 
 ```
 cmd/tonkago/      thin binary entry (bootstraps tonkago.Run)
 templates/site/   the site theme (project-owned, core never overwrites it)
-templates/areas/  bricks (submodule TonkaGoBricks, customer can change)
+templates/areas/  legacy brick mount (TONKAGO_BRICKS_DIR now points at
+                  the core's bricks/ submodule; bundle bricks ship in
+                  the binaries and can be overridden by same-key folders)
 config/           project config + config/local overrides
 public/           built assets (studio dist, site builds)
 var/              mutable data: storage/, cache/, editables/
