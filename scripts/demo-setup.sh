@@ -300,7 +300,27 @@ ORDER_DEFINITION=$(cat <<'JSON'
  {"name":"status","type":"select","options":["open","requested","confirmed","paid","shipped","cancelled","refunded"]},
  {"name":"name","type":"input","required":true},
  {"name":"email","type":"email","required":true},
- {"name":"address","type":"textarea","required":true}
+ {"name":"address","type":"textarea","required":true},
+ {"name":"address_street","type":"input"},
+ {"name":"address_house_number","type":"input"},
+ {"name":"address_postal_box","type":"input"},
+ {"name":"address_zip","type":"input"},
+ {"name":"address_city","type":"input"},
+ {"name":"address_country","type":"country"},
+ {"name":"billing_street","type":"input"},
+ {"name":"billing_house_number","type":"input"},
+ {"name":"billing_postal_box","type":"input"},
+ {"name":"billing_zip","type":"input"},
+ {"name":"billing_city","type":"input"},
+ {"name":"billing_country","type":"country"},
+ {"name":"billing_address","type":"textarea"},
+ {"name":"shipping_method","type":"input"},
+ {"name":"shipping_price","type":"number"},
+ {"name":"payment","type":"input"},
+ {"name":"payment_note","type":"input"},
+ {"name":"tracking_code","type":"input"},
+ {"name":"tracking_url","type":"input"},
+ {"name":"country","type":"country"}
 ]}
 JSON
 RESERVATION_DEFINITION=$(cat <<JSONEOF
@@ -352,6 +372,18 @@ CUSTOMER_DEFINITION=$(cat <<'JSON'
  {"name":"name","type":"input","required":true},
  {"name":"email","type":"email","required":true},
  {"name":"address","type":"textarea","required":true},
+ {"name":"address_street","type":"input"},
+ {"name":"address_house_number","type":"input"},
+ {"name":"address_postal_box","type":"input"},
+ {"name":"address_zip","type":"input"},
+ {"name":"address_city","type":"input"},
+ {"name":"address_country","type":"country"},
+ {"name":"billing_street","type":"input"},
+ {"name":"billing_house_number","type":"input"},
+ {"name":"billing_postal_box","type":"input"},
+ {"name":"billing_zip","type":"input"},
+ {"name":"billing_city","type":"input"},
+ {"name":"billing_country","type":"country"},
  {"name":"billing_address","type":"textarea"},
  {"name":"group","type":"input"}
 ]}
