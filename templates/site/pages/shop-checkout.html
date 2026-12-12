@@ -41,25 +41,6 @@
     <p><label>Rechnungsadresse (optional, falls abweichend)
       <textarea name="billing_address" maxlength="500">{{ .Form.Values.Get "billing_address" }}</textarea>
     </label> {{ index .Form.Errors "billing_address" }}</p>
-    {{ if .Controller.Currencies }}
-      <p><label>Währung
-        <select name="currency">
-          {{ range .Controller.Currencies }}
-            <option value="{{ . }}"{{ if eq . ($.Form.Values.Get "currency") }} selected{{ end }}>{{ . }}</option>
-          {{ end }}
-        </select>
-      </label> {{ index .Form.Errors "currency" }}</p>
-    {{ end }}
-    {{ if .Controller.Countries }}
-      <p><label>Zielland
-        <select name="country">
-          <option value="">– bitte wählen –</option>
-          {{ range .Controller.Countries }}
-            <option value="{{ . }}"{{ if eq . ($.Form.Values.Get "country") }} selected{{ end }}>{{ . }}</option>
-          {{ end }}
-        </select>
-      </label> {{ index .Form.Errors "country" }}</p>
-    {{ end }}
     {{ if .Controller.ShippingMethods }}
       <p><label>Versandart
         <select name="shipping">
@@ -69,17 +50,7 @@
         </select>
       </label> {{ index .Form.Errors "shipping" }}</p>
     {{ end }}
-    {{ if .Controller.PaymentMethods }}
-      <p><label>Zahlungsart
-        <select name="payment">
-          {{ range .Controller.PaymentMethods }}
-            <option value="{{ .Key }}">{{ .Label }}</option>
-          {{ end }}
-        </select>
-      </label> {{ index .Form.Errors "payment" }}</p>
-    {{ else }}
-      <p>Zahlung: {{ .Controller.PaymentLabel }} ({{ .Controller.PaymentKey }})</p>
-    {{ end }}
+    <p>Zahlung: {{ .Controller.PaymentLabel }} ({{ .Controller.PaymentKey }})</p>
     <button type="submit" {{ if .Form.Preview }}disabled{{ end }}>Bestellen</button>
   </form>
 </section>
