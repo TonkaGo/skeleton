@@ -277,7 +277,7 @@ JSON
 )
 PAYMENT_DEFINITION=$(cat <<'JSON'
 {"fields":[
- {"name":"provider","type":"select","options":["invoice","prepay","installment"],"required":true},
+ {"name":"provider","type":"select","options_provider":"shop_providers","required":true},
  {"name":"label","type":"input"},
  {"name":"note","type":"textarea"},
  {"name":"target","type":"select","options":["all","customer","group"]},
@@ -404,6 +404,12 @@ ensure_class "shop_discount" "ShopDiscount" "$DISCOUNT_DEFINITION"
 ensure_class "shop_order" "ShopBestellung" "$ORDER_DEFINITION"
 ensure_class "shop_shipping" "ShopVersand" "$SHIPPING_DEFINITION"
 ensure_class "shop_customer" "ShopKunde" "$CUSTOMER_DEFINITION"
+# Central payment provider list (Select Options): referenced by
+# shop_payment.provider via options_provider (idempotent create;
+# duplicates are fine on re-runs).
+curl -s -o /dev/null -b "$JAR" -X POST "$API/select-options" -H "X-CSRF-Token: $CSRF" \
+  -H "Content-Type: application/json" \
+  -d '{"key":"shop_providers","title":"Zahlungsarten (Provider)","options":[{"value":"invoice","label":"Rechnung"},{"value":"prepay","label":"Vorauskasse"},{"value":"installment","label":"Ratenzahlung"}]}' || true
 ensure_class "shop_payment" "ShopZahlungsart" "$PAYMENT_DEFINITION"
 ensure_class "shop_currency" "ShopWechselkurs" "$CURRENCY_DEFINITION"
 ensure_class "shop_reservation" "ShopReservierung" "$RESERVATION_DEFINITION"
