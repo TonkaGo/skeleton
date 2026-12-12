@@ -1,9 +1,0 @@
-{
-  "key": "demo-quote",
-  "label": "Demo quote",
-  "description": "Example bundle brick: ships inside the demo bundle and can be overridden by a project bricks/demo-quote folder.",
-  "fields": [
-    { "name": "quote", "type": "textarea", "label": "Quote" },
-    { "name": "author", "type": "input", "label": "Author" }
-  ]
-}
