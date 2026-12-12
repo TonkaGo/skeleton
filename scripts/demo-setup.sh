@@ -341,6 +341,8 @@ SHIPPING_DEFINITION=$(cat <<'JSON'
  {"name":"currency","type":"input"},
  {"name":"pickup","type":"checkbox"},
  {"name":"weight_grid","type":"textarea"},
+ {"name":"countries","type":"countries"},
+ {"name":"country_prices","type":"textarea"},
  {"name":"active","type":"checkbox"}
 ]}
 JSON
@@ -355,6 +357,14 @@ CUSTOMER_DEFINITION=$(cat <<'JSON'
 ]}
 JSON
 )
+CURRENCY_DEFINITION=$(cat <<'JSON'
+{"fields":[
+ {"name":"from","type":"input","required":true},
+ {"name":"to","type":"input","required":true},
+ {"name":"rate","type":"number","required":true}
+]}
+JSON
+)
 ensure_class "shop_product" "ShopProdukt" "$SHOP_DEFINITION"
 ensure_class "shop_category" "ShopCategory" "$CATEGORY_DEFINITION"
 ensure_class "shop_variant" "ShopVariant" "$VARIANT_DEFINITION"
@@ -363,6 +373,7 @@ ensure_class "shop_order" "ShopBestellung" "$ORDER_DEFINITION"
 ensure_class "shop_shipping" "ShopVersand" "$SHIPPING_DEFINITION"
 ensure_class "shop_customer" "ShopKunde" "$CUSTOMER_DEFINITION"
 ensure_class "shop_payment" "ShopZahlungsart" "$PAYMENT_DEFINITION"
+ensure_class "shop_currency" "ShopWechselkurs" "$CURRENCY_DEFINITION"
 ensure_class "shop_reservation" "ShopReservierung" "$RESERVATION_DEFINITION"
 ensure_class "shop_reservation_contact" "ShopReservierungKontakt" "$RESERVATION_CONTACT_DEFINITION"
 say "shop classes ensured (product, category, variant, discount, order)"
