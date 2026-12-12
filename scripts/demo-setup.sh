@@ -268,6 +268,21 @@ DISCOUNT_DEFINITION=$(cat <<'JSON'
  {"name":"valid_from","type":"date"},
  {"name":"valid_to","type":"date"},
  {"name":"code","type":"input"},
+ {"name":"target","type":"select","options":["all","customer","group"]},
+ {"name":"customer_email","type":"email"},
+ {"name":"group","type":"input"},
+ {"name":"active","type":"checkbox","required":true}
+]}
+JSON
+)
+PAYMENT_DEFINITION=$(cat <<'JSON'
+{"fields":[
+ {"name":"provider","type":"select","options":["invoice","prepay","installment"],"required":true},
+ {"name":"label","type":"input"},
+ {"name":"note","type":"textarea"},
+ {"name":"target","type":"select","options":["all","customer","group"]},
+ {"name":"customer_email","type":"email"},
+ {"name":"group","type":"input"},
  {"name":"active","type":"checkbox","required":true}
 ]}
 JSON
@@ -335,7 +350,8 @@ CUSTOMER_DEFINITION=$(cat <<'JSON'
  {"name":"name","type":"input","required":true},
  {"name":"email","type":"email","required":true},
  {"name":"address","type":"textarea","required":true},
- {"name":"billing_address","type":"textarea"}
+ {"name":"billing_address","type":"textarea"},
+ {"name":"group","type":"input"}
 ]}
 JSON
 )
@@ -346,6 +362,7 @@ ensure_class "shop_discount" "ShopDiscount" "$DISCOUNT_DEFINITION"
 ensure_class "shop_order" "ShopBestellung" "$ORDER_DEFINITION"
 ensure_class "shop_shipping" "ShopVersand" "$SHIPPING_DEFINITION"
 ensure_class "shop_customer" "ShopKunde" "$CUSTOMER_DEFINITION"
+ensure_class "shop_payment" "ShopZahlungsart" "$PAYMENT_DEFINITION"
 ensure_class "shop_reservation" "ShopReservierung" "$RESERVATION_DEFINITION"
 ensure_class "shop_reservation_contact" "ShopReservierungKontakt" "$RESERVATION_CONTACT_DEFINITION"
 say "shop classes ensured (product, category, variant, discount, order)"
