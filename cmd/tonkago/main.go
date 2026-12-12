@@ -11,7 +11,6 @@ import (
 	newsletter "github.com/TonkaGo/TonkaGoNewsletter"
 	tonkagoshop "github.com/TonkaGo/TonkaGoShop"
 	shop "github.com/TonkaGo/TonkaGoShop/shop"
-	"github.com/TonkaGo/skeleton/demobundle"
 	"github.com/tonkago/tonkago"
 )
 
@@ -20,7 +19,6 @@ func main() {
 		tonkago.WithBundle(tonkagoshop.Bundle()),
 		tonkago.WithBundle(newsletter.Bundle()),
 		tonkago.WithBundle(tonkagoai.Bundle()),
-		tonkago.WithBundle(demobundle.Bundle()),
 		tonkago.WithPageController("site/pages/controller-demo.html", controllerDemo),
 		tonkago.WithPageFormController("site/pages/contact-demo.html", contactPage, contactForm),
 		tonkago.WithPageFormController("site/pages/demo-form.html", contactPage, contactForm),
