@@ -240,7 +240,11 @@ SHOP_DEFINITION=$(cat <<'JSON'
  {"name":"images","type":"assets"},
  {"name":"active","type":"checkbox"},
  {"name":"product_type","type":"select","options":["kauf","vermietung"],"required":true},
- {"name":"categories","type":"multiselect"}
+ {"name":"categories","type":"multiselect"},
+ {"name":"countries","type":"countries"},
+ {"name":"visible_target","type":"select","options":["all","customer","group"]},
+ {"name":"customer_email","type":"email"},
+ {"name":"group","type":"input"}
 ]}
 JSON
 )
@@ -285,6 +289,7 @@ PAYMENT_DEFINITION=$(cat <<'JSON'
  {"name":"target","type":"select","options":["all","customer","group"]},
  {"name":"customer_email","type":"email"},
  {"name":"group","type":"input"},
+ {"name":"countries","type":"countries"},
  {"name":"active","type":"checkbox","required":true}
 ]}
 JSON
