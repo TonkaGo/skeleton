@@ -50,7 +50,17 @@
         </select>
       </label> {{ index .Form.Errors "shipping" }}</p>
     {{ end }}
-    <p>Zahlung: {{ .Controller.PaymentLabel }} ({{ .Controller.PaymentKey }})</p>
+    {{ if .Controller.PaymentMethods }}
+      <p><label>Zahlungsart
+        <select name="payment">
+          {{ range .Controller.PaymentMethods }}
+            <option value="{{ .Key }}">{{ .Label }}</option>
+          {{ end }}
+        </select>
+      </label> {{ index .Form.Errors "payment" }}</p>
+    {{ else }}
+      <p>Zahlung: {{ .Controller.PaymentLabel }} ({{ .Controller.PaymentKey }})</p>
+    {{ end }}
     <button type="submit" {{ if .Form.Preview }}disabled{{ end }}>Bestellen</button>
   </form>
 </section>
