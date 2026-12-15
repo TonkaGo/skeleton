@@ -1,5 +1,23 @@
 # TonkaGo project skeleton
 
+## Quickstart (fresh server)
+
+```bash
+git clone https://github.com/TonkaGo/skeleton.git
+cd skeleton
+bash scripts/quickstart.sh --dry-run   # preview the steps
+bash scripts/quickstart.sh            # clone siblings, write .env, build, start, create admin
+```
+
+Requires Docker (with Compose v2). The script clones the sibling
+repositories (Core, Shop, Newsletter, AI) next to this checkout,
+generates secrets into `.env`, builds Studio + binary in Docker,
+starts Postgres + app on port 8080 and creates the first admin
+(`ADMIN_USER`/`ADMIN_PASSWORD` env vars override the defaults;
+generated passwords are printed once). Updates: pull the repos,
+then re-run the script (or `docker compose up -d --build`).
+
+
 Starting point for a TonkaGo project (Referenz-CMS style): the project owns
 its templates, bricks, configuration and data; the CMS core is a Go
 dependency (`github.com/tonkago/tonkago`).
