@@ -32,7 +32,7 @@ var surveySpec = forms.Spec{
 	Published:  true,
 }
 
-// surveyActions: one template, three buttons (ReferenceCMS-style object
+// surveyActions: one template, three buttons (editor-style object
 // management from the view controller: create, update, delete).
 var surveyActions = forms.Actions{
 	Field: "action",

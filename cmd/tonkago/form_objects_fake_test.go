@@ -7,7 +7,7 @@ import (
 )
 
 // formObjectsFake implements the full site.FormObjects contract for
-// controller tests (ReferenceCMS-style: folder, unique key, CRUD).
+// controller tests (editor-style: folder, unique key, CRUD).
 type formObjectsFake struct {
 	site.ObjectReader // tests embed a reader fake or use nil behavior
 

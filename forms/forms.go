@@ -1,5 +1,5 @@
 // Package forms is the project-side form library: field definitions in
-// Go, parsing and validation of protected form posts and ReferenceCMS-style
+// Go, parsing and validation of protected form posts and editor-style
 // object helpers (folder by path, unique keys, save/update). The core
 // supplies the transport (CSRF, rate limit, redisplay, redirect); this
 // package turns submitted values into validated object data.
@@ -53,7 +53,7 @@ type Spec struct {
 	Fields []Field
 
 	// Store is optional; Save uses it to file submissions under a
-	// ReferenceCMS-style folder with a unique key.
+	// editor-style folder with a unique key.
 	ClassKey   string
 	FolderPath string
 	KeyBase    string
@@ -262,7 +262,7 @@ func toAnySlice(values []string) []any {
 }
 
 // Bind turns stored object data into display values for a form
-// (ReferenceCMS-style prefill before an update).
+// (editor-style prefill before an update).
 func Bind(spec Spec, data map[string]any) map[string]string {
 	values := map[string]string{}
 	for _, field := range spec.Fields {
