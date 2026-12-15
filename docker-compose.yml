@@ -14,6 +14,7 @@ services:
       timeout: 5s
       retries: 10
   tonkago:
+    image: ghcr.io/tonkago/tonkago:${TONKAGO_IMAGE_TAG:-latest}
     build:
       context: ..
       dockerfile: skeleton/Dockerfile
@@ -27,10 +28,11 @@ services:
     ports:
       - "${TONKAGO_PORT:-8080}:8080"
     volumes:
-      # Live editing: templates, bricks and the data dir stay on the host.
-      - ./templates:/app/templates
-      - ./var:/app/var
-      - ./public:/app/public
+      # Persistent data (uploads/storage). Templates and public
+      # assets are baked into the image; mount host dirs here
+      # only for live editing during development.
+      - tonkago-data:/data
     restart: unless-stopped
 volumes:
   postgres-data:
+  tonkago-data:
