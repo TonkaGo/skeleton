@@ -73,3 +73,14 @@ docker compose -f docker-compose.yml up -d
 Pin `TONKAGO_IMAGE_TAG=sha-xxxx` in `.env` for reproducible
 deploys. Local builds still work via `docker compose up -d --build`
 (parent build context, see `scripts/quickstart.sh`).
+
+## Server update script
+
+On the installed server, updates run through `scripts/update.sh`:
+it writes a `pg_dump` backup (keeps the newest 10), pulls the new
+image, restarts the stack (migrations run automatically) and
+prunes dangling images. `bash scripts/update.sh --dry-run`
+previews the steps. Pulling from GHCR requires `docker login
+ghcr.io` with a token that can read the package
+(`read:packages`); the publish workflow checks out the private
+sibling repositories with the `GH_PAT` secret (Contents read).

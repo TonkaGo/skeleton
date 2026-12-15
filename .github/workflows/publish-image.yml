@@ -45,6 +45,7 @@ jobs:
         with:
           repository: TonkaGo/TonkaGoCore
           ref: ${{ inputs.core_ref || 'main' }}
+          token: ${{ secrets.GH_PAT }}
           path: tonkago
           submodules: recursive
 
@@ -53,6 +54,7 @@ jobs:
         with:
           repository: TonkaGo/TonkaGoShop
           ref: ${{ inputs.shop_ref || 'main' }}
+          token: ${{ secrets.GH_PAT }}
           path: TonkaGoShop
 
       - name: Check out TonkaGoNewsletter
@@ -60,6 +62,7 @@ jobs:
         with:
           repository: TonkaGo/TonkaGoNewsletter
           ref: ${{ inputs.newsletter_ref || 'main' }}
+          token: ${{ secrets.GH_PAT }}
           path: TonkaGoNewsletter
 
       - name: Check out TonkaGoAI
@@ -67,6 +70,7 @@ jobs:
         with:
           repository: TonkaGo/TonkaGoAI
           ref: ${{ inputs.ai_ref || 'master' }}
+          token: ${{ secrets.GH_PAT }}
           path: TonkaGoAI
 
       - name: Set up Docker Buildx
