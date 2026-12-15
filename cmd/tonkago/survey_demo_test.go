@@ -98,7 +98,7 @@ func TestSurveyCreatePublishesAndConfirms(t *testing.T) {
 	if !strings.HasPrefix(objects.Created[0].Key, "umfrage") || objects.Created[0].ClassKey != "demo_survey" {
 		t.Fatalf("key/class = %+v", objects.Created[0])
 	}
-	// Pimcore-style: folder by path, unique key, flash message.
+	// editor-style: folder by path, unique key, flash message.
 	if len(objects.Folders) != 1 || objects.Folders[0] != "/umfragen" || len(objects.Keys) != 1 {
 		t.Fatalf("folders/keys = %v / %v", objects.Folders, objects.Keys)
 	}

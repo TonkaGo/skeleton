@@ -117,7 +117,7 @@ func TestContactFormValidationAndCreation(t *testing.T) {
 		objects.Created[0].ClassKey != "demo_contact" {
 		t.Fatalf("result = %+v, objects = %+v, error %v", result, objects.Created, err)
 	}
-	// Pimcore-style flow: folder by path and unique key.
+	// editor-style flow: folder by path and unique key.
 	if len(objects.Folders) != 1 || objects.Folders[0] != "/kontaktanfragen" {
 		t.Fatalf("folders = %v", objects.Folders)
 	}

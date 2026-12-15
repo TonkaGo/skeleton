@@ -9,7 +9,7 @@ import (
 )
 
 // contactSpec mirrors the demo_contact class; the library validates,
-// the controller only files the object (Pimcore-style flow: folder by
+// the controller only files the object (editor-style flow: folder by
 // path, unique key, create).
 var contactSpec = forms.Spec{
 	Fields: []forms.Field{
