@@ -14,7 +14,9 @@ services:
       timeout: 5s
       retries: 10
   tonkago:
-    build: .
+    build:
+      context: ..
+      dockerfile: skeleton/Dockerfile
     depends_on:
       postgres:
         condition: service_healthy
