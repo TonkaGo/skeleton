@@ -56,3 +56,20 @@ Working on the core at the same time? Uncomment the `replace` line in
 `go.mod` and point it at your local core checkout — every core edit
 takes effect immediately. Publishing a change: tag a new core version,
 then `go get github.com/tonkago/tonkago@latest` here.
+
+## Updates (docker pull)
+
+Project images are published to GHCR by CI
+(`ghcr.io/tonkago/tonkago`, tags: `latest`, `sha-<commit>`,
+semver on `v*` tags). On the server, updates are just a pull +
+restart — migrations run automatically on startup:
+
+```bash
+# optional: back up first (see docs/deployment.md in the core repo)
+docker compose -f docker-compose.yml pull
+docker compose -f docker-compose.yml up -d
+```
+
+Pin `TONKAGO_IMAGE_TAG=sha-xxxx` in `.env` for reproducible
+deploys. Local builds still work via `docker compose up -d --build`
+(parent build context, see `scripts/quickstart.sh`).
