@@ -6,17 +6,12 @@ package main
 import (
 	"context"
 	"fmt"
+	"html/template"
 	"log/slog"
 	"os"
 	"time"
 
-	"github.com/TonkaGo/skeleton/helpers"
-
 	"github.com/tonkago/tonkago"
-
-	"github.com/TonkaGo/skeleton/controllers/contact"
-	"github.com/TonkaGo/skeleton/controllers/defaults"
-	"github.com/TonkaGo/skeleton/controllers/sites/ca"
 )
 
 // The TonkaGoShop, TonkaGoNewsletter and TonkaGoAI bundles are NOT
@@ -25,11 +20,11 @@ import (
 // added with tonkago.WithBundle by projects that want them. This
 // skeleton ships the core without bundles.
 //
-// Page/form controllers live one folder per template area under
-// controllers/ (see controllers/README.md). Multisite projects keep
-// site-scoped controllers under controllers/sites/<site-key>/ and
-// wire them with tonkago.WithSiteControllers("<site-key>", regs) —
-// the ca example below is wired for a site with key "ca".
+// The skeleton intentionally ships no controllers: grow your own
+// packages under controllers/<area>/ (site-scoped ones under
+// controllers/sites/<site-key>/) and register them here with
+// tonkago.WithControllers / tonkago.WithSiteControllers — see
+// controllers/README.md.
 func main() {
 	// Project cron scheduler: the heartbeat runs hourly on the core
 	// scheduler; its status is visible in templates via cronJobs and
@@ -46,14 +41,11 @@ func main() {
 		fmt.Fprintln(os.Stderr, "Error:", err)
 		os.Exit(1)
 	}
-	templateFuncs := helpers.Funcs()
-	templateFuncs["cronJobs"] = func() any { return scheduler.Status() }
 	if err := tonkago.Run(os.Args[1:], os.Stdout,
 		tonkago.WithScheduler(scheduler),
-		tonkago.WithTemplateFuncs(templateFuncs),
-		tonkago.WithControllers(defaults.Registrations()),
-		tonkago.WithControllers(contact.Registrations()),
-		tonkago.WithSiteControllers("ca", ca.Registrations()),
+		tonkago.WithTemplateFuncs(template.FuncMap{
+			"cronJobs": func() any { return scheduler.Status() },
+		}),
 	); err != nil {
 		fmt.Fprintln(os.Stderr, "Error:", err)
 		os.Exit(1)

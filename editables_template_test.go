@@ -31,7 +31,7 @@ func exampleEditables() []map[string]any {
 		{"name": "demo_textarea", "type": "textarea", "data": map[string]any{"text": "Freitext aus dem Textarea-Editable."}},
 		{"name": "demo_wysiwyg", "type": "wysiwyg", "data": map[string]any{"text": "<p>Gestylter <b>Text</b>.</p>"}},
 		{"name": "demo_select", "type": "select", "data": map[string]any{"text": "zwei"}},
-		{"name": "demo_image", "type": "image", "data": map[string]any{"asset_id": "7", "alt": "Rösttrommel", "title": "Rösttrommel"}},
+		{"name": "demo_image", "type": "image", "data": map[string]any{}},
 		{"name": "demo_link", "type": "link", "data": map[string]any{"target": "https://example.com", "label": "Beispiel-Link"}},
 	}
 }
@@ -73,7 +73,7 @@ func TestEditablesTemplateEndToEnd(t *testing.T) {
 	if err := tonkago.Run([]string{"migrate"}, &cli); err != nil {
 		t.Fatalf("migrate: %v", err)
 	}
-	t.Setenv("TONKAGO_USER_PASSWORD", "demo-password")
+	t.Setenv("TONKAGO_USER_PASSWORD", "Demo-Passwort-42!")
 	cli.Reset()
 	if err := tonkago.Run([]string{"user", "create", "admin", "admin@example.com", "Admin", "--admin"}, &cli); err != nil {
 		if !strings.Contains(err.Error(), "conflict") {
@@ -106,7 +106,7 @@ func TestEditablesTemplateEndToEnd(t *testing.T) {
 	jar, _ := cookiejar.New(nil)
 	client := &http.Client{Jar: jar}
 	login := func() string {
-		payload, _ := json.Marshal(map[string]any{"username": "admin", "password": "demo-password"})
+		payload, _ := json.Marshal(map[string]any{"username": "admin", "password": "Demo-Passwort-42!"})
 		response, err := client.Post(base+"/admin/api/v1/auth/login", "application/json", bytes.NewReader(payload))
 		if err != nil {
 			t.Fatalf("login: %v", err)
