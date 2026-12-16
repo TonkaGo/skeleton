@@ -28,7 +28,12 @@ theme (with one example page template, `editables-test.html`, showing
 every editable), the controller folders (`controllers/defaults/`,
 `controllers/contact/`, `controllers/sites/ca/`) and the `helpers/`
 template functions; a new project starts from it once and evolves
-separately afterwards. Shared reusable functionality belongs in bundles
+separately afterwards. After cloning, rename the Go module in
+`go.mod` to your project — everything in this repository
+(controllers, templates, helpers, config) then belongs to your
+project and can be adapted, extended or deleted freely; nothing is
+loaded from the upstream skeleton at runtime (the binary is built
+from your local copy). Shared reusable functionality belongs in bundles
 (TonkaGoShop, TonkaGoNewsletter, TonkaGoAI); they are not compiled in by
 default — wire them in `cmd/tonkago/main.go` with
 `tonkago.WithBundle(...)` when a project needs them. The core and the
