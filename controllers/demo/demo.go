@@ -23,6 +23,14 @@ func controllerDemo(ctx context.Context, request site.DocumentRequest) (map[stri
 	return map[string]any{"Articles": articles}, nil
 }
 
+func homeController(ctx context.Context, request site.DocumentRequest) (map[string]any, error) {
+	return controllerDemo(ctx, request)
+}
+
+func editablesController(_ context.Context, _ site.DocumentRequest) (map[string]any, error) {
+	return map[string]any{"Value": "editables"}, nil
+}
+
 func testAController(_ context.Context, _ site.DocumentRequest) (map[string]any, error) {
 	return map[string]any{"Value": "aus Test-Controller A"}, nil
 }
@@ -40,5 +48,7 @@ func Registrations() []site.Registration {
 		{Template: "site/documents/controller-demo.html", Controller: controllerDemo},
 		{Template: "site/documents/test-a.html", Controller: testAController},
 		{Template: "site/documents/test-a.html", Key: "test-b", Controller: testBController, View: "site/documents/test-b.html"},
+		{Key: "default.home", Template: "site/documents/home.html", View: "site/documents/home.html", Controller: homeController},
+		{Key: "default.editables", Template: "site/documents/editables-test.html", View: "site/documents/editables-test.html", Controller: editablesController},
 	}
 }
