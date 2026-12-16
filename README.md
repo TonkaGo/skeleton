@@ -23,12 +23,14 @@ its templates, bricks, configuration and data; the CMS core is a Go
 dependency (`github.com/tonkago/tonkago`).
 
 **Role of this repository (binding):** the skeleton is a clean, one-time
-installation/structure template — it ships no demo data. It contains the
-theme (with one example page template, `editables-test.html`, showing
-every editable), the controller folders (`controllers/defaults/`,
-`controllers/contact/`, `controllers/sites/ca/`) and the `helpers/`
-template functions; a new project starts from it once and evolves
-separately afterwards. After cloning, rename the Go module in
+installation/structure template — it ships no demo data. It contains
+only the structure a first installation needs: the theme (layout,
+the `default.html` fallback and one example page template,
+`editables-test.html`, showing every editable), the thin binary
+entry in `cmd/tonkago/` and the installation/update scripts; a new
+project starts from it once and evolves separately afterwards,
+growing its own controller packages under `controllers/` (see
+`controllers/README.md`). After cloning, rename the Go module in
 `go.mod` to your project — everything in this repository
 (controllers, templates, helpers, config) then belongs to your
 project and can be adapted, extended or deleted freely; nothing is
