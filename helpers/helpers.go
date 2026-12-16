@@ -13,6 +13,7 @@ import "html/template"
 // cronJobs) stay in main.go, where the services live.
 func Funcs() template.FuncMap {
 	return template.FuncMap{
-		"year": Year,
+		"year":  Year,
+		"price": Price,
 	}
 }
