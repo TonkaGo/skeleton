@@ -41,3 +41,8 @@ Rules:
   template; other sites fall back to the global registration.
 - Multisite themes live next to this convention in
   `templates/sites/<site-key>/` (see `docs/deployment.md` in the core).
+
+Project-owned template functions (the equivalent of Twig
+extensions) live in the top-level `helpers/` package and are wired
+in `main.go` via `tonkago.WithTemplateFuncs(helpers.Funcs())`
+(service-backed closures are merged there).

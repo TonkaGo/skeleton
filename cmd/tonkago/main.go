@@ -6,10 +6,11 @@ package main
 import (
 	"context"
 	"fmt"
-	"html/template"
 	"log/slog"
 	"os"
 	"time"
+
+	"github.com/TonkaGo/skeleton/helpers"
 
 	"github.com/tonkago/tonkago"
 
@@ -45,11 +46,11 @@ func main() {
 		fmt.Fprintln(os.Stderr, "Error:", err)
 		os.Exit(1)
 	}
+	templateFuncs := helpers.Funcs()
+	templateFuncs["cronJobs"] = func() any { return scheduler.Status() }
 	if err := tonkago.Run(os.Args[1:], os.Stdout,
 		tonkago.WithScheduler(scheduler),
-		tonkago.WithTemplateFuncs(template.FuncMap{
-			"cronJobs": func() any { return scheduler.Status() },
-		}),
+		tonkago.WithTemplateFuncs(templateFuncs),
 		tonkago.WithControllers(demo.Registrations()),
 		tonkago.WithControllers(contact.Registrations()),
 		tonkago.WithControllers(newsletter.Registrations()),
