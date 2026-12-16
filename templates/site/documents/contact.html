@@ -1,0 +1,20 @@
+{{ define "content" }}
+<section class="contact">
+  <h1>Kontakt</h1>
+  {{ if .Form.Flash }}<p class="form-flash">{{ .Form.Flash }}</p>{{ end }}
+  <form method="post" action="{{ .Document.Path }}">
+    <input type="hidden" name="_csrf" value="{{ .Form.Token }}">
+    <label>
+      E-Mail
+      <input type="email" name="email" value="{{ .Form.Values.Get "email" }}">
+      {{ with .Form.Errors.email }}<span class="form-error">{{ . }}</span>{{ end }}
+    </label>
+    <label>
+      Nachricht
+      <textarea name="message">{{ .Form.Values.Get "message" }}</textarea>
+      {{ with .Form.Errors.message }}<span class="form-error">{{ . }}</span>{{ end }}
+    </label>
+    <button type="submit">Senden</button>
+  </form>
+</section>
+{{ end }}
