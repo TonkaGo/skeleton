@@ -11,6 +11,8 @@ import (
 	"os"
 	"time"
 
+	"github.com/TonkaGo/skeleton/controllers/test"
+
 	"github.com/tonkago/tonkago"
 )
 
@@ -20,11 +22,13 @@ import (
 // added with tonkago.WithBundle by projects that want them. This
 // skeleton ships the core without bundles.
 //
-// The skeleton intentionally ships no controllers: grow your own
-// packages under controllers/<area>/ (site-scoped ones under
-// controllers/sites/<site-key>/) and register them here with
+// The skeleton intentionally ships no production controllers: grow
+// your own packages under controllers/<area>/ (site-scoped ones
+// under controllers/sites/<site-key>/) and register them here with
 // tonkago.WithControllers / tonkago.WithSiteControllers — see
-// controllers/README.md.
+// controllers/README.md. The test controllers under
+// controllers/test/ are wired below for local verification only
+// (remove them in a real project).
 func main() {
 	// Project cron scheduler: the heartbeat runs hourly on the core
 	// scheduler; its status is visible in templates via cronJobs and
@@ -46,6 +50,7 @@ func main() {
 		tonkago.WithTemplateFuncs(template.FuncMap{
 			"cronJobs": func() any { return scheduler.Status() },
 		}),
+		tonkago.WithControllers(test.Registrations()),
 	); err != nil {
 		fmt.Fprintln(os.Stderr, "Error:", err)
 		os.Exit(1)
