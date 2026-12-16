@@ -1,4 +1,4 @@
-package main
+package survey
 
 import (
 	"context"
@@ -142,4 +142,12 @@ func sendSurveyConfirmation(ctx context.Context, request site.FormRequest, resul
 		return fmt.Errorf("send survey confirmation: %w", err)
 	}
 	return nil
+}
+
+// Registrations returns this area's controller registrations for the
+// project binary (see controllers/README.md).
+func Registrations() []site.Registration {
+	return []site.Registration{
+		{Template: "site/pages/survey-demo.html", Controller: surveyPage, Form: surveyActions.Dispatch},
+	}
 }

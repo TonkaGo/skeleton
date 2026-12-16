@@ -1,4 +1,4 @@
-package main
+package demo
 
 import (
 	"context"
@@ -21,4 +21,12 @@ func controllerDemo(ctx context.Context, request site.PageRequest) (map[string]a
 		return nil, fmt.Errorf("load demo articles: %w", err)
 	}
 	return map[string]any{"Articles": articles}, nil
+}
+
+// Registrations returns this area's controller registrations for the
+// project binary (see controllers/README.md).
+func Registrations() []site.Registration {
+	return []site.Registration{
+		{Template: "site/pages/controller-demo.html", Controller: controllerDemo},
+	}
 }

@@ -1,4 +1,4 @@
-package main
+package newsletter
 
 import (
 	"context"
@@ -46,4 +46,12 @@ func newsletterForm(ctx context.Context, request site.FormRequest) (site.FormRes
 		return site.FormResult{}, fmt.Errorf("request newsletter subscription: %w", err)
 	}
 	return site.FormResult{Redirect: request.RequestPath + "?requested=1"}, nil
+}
+
+// Registrations returns this area's controller registrations for the
+// project binary (see controllers/README.md).
+func Registrations() []site.Registration {
+	return []site.Registration{
+		{Template: "site/pages/newsletter-demo.html", Controller: newsletterPage, Form: newsletterForm},
+	}
 }

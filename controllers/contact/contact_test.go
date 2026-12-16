@@ -1,9 +1,10 @@
-package main
+package contact
 
 import (
 	"bytes"
 	"context"
 	"errors"
+	"github.com/TonkaGo/skeleton/controllers/controllerstest"
 	"html/template"
 	"net/url"
 	"os"
@@ -108,7 +109,7 @@ func TestDemoFormTemplateCombinesEditablesAndForm(t *testing.T) {
 }
 
 func TestContactFormValidationAndCreation(t *testing.T) {
-	objects := &formObjectsFake{}
+	objects := &controllerstest.FormObjects{}
 	request := site.FormRequest{Objects: objects, RequestPath: "/kontakt", Values: url.Values{
 		"name": {"Test"}, "email": {"test@example.test"}, "message": {"Hello"},
 	}}

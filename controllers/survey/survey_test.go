@@ -1,9 +1,10 @@
-package main
+package survey
 
 import (
 	"bytes"
 	"context"
 	"errors"
+	"github.com/TonkaGo/skeleton/controllers/controllerstest"
 	"html/template"
 	"net/url"
 	"os"
@@ -15,7 +16,7 @@ import (
 )
 
 type surveyReader struct {
-	demoObjects
+	controllerstest.Objects
 }
 
 type mailsFake struct {
@@ -79,7 +80,7 @@ func TestSurveyTemplateRendersFormAndActions(t *testing.T) {
 }
 
 func TestSurveyCreatePublishesAndConfirms(t *testing.T) {
-	objects := &formObjectsFake{}
+	objects := &controllerstest.FormObjects{}
 	mails := &mailsFake{}
 	request := site.FormRequest{
 		Objects: objects, Email: mails, RequestPath: "/umfrage-demo",
@@ -108,7 +109,7 @@ func TestSurveyCreatePublishesAndConfirms(t *testing.T) {
 }
 
 func TestSurveyUpdateAndDelete(t *testing.T) {
-	objects := &formObjectsFake{}
+	objects := &controllerstest.FormObjects{}
 	update := site.FormRequest{Objects: objects, RequestPath: "/umfrage-demo", Values: url.Values{
 		"action": {"update"}, "id": {"7"},
 		"name": {"Maria"}, "email": {"maria@example.test"}, "rating": {"9"}, "topic": {"service"},
@@ -144,7 +145,7 @@ func TestSurveyUpdateAndDelete(t *testing.T) {
 }
 
 func TestSurveyValidationErrorsBlockActions(t *testing.T) {
-	objects := &formObjectsFake{}
+	objects := &controllerstest.FormObjects{}
 	request := site.FormRequest{Objects: objects, Values: url.Values{
 		"action": {"update"}, "id": {"7"}, "email": {"nope"},
 	}}
@@ -167,13 +168,13 @@ func TestSurveyPageListsAndPrefills(t *testing.T) {
 	if !ok || entries.Items[0].Key != "example" {
 		t.Fatalf("entries = %#v", data["Entries"])
 	}
-	if objects.filter.ClassKey != "demo_survey" {
-		t.Fatalf("filter = %#v", objects.filter)
+	if objects.Filter.ClassKey != "demo_survey" {
+		t.Fatalf("filter = %#v", objects.Filter)
 	}
 }
 
 func TestSurveyConfirmationMailConfigured(t *testing.T) {
-	objects := &formObjectsFake{}
+	objects := &controllerstest.FormObjects{}
 	mails := &mailsFake{}
 	t.Setenv("TONKAGO_SURVEY_CONFIRM_DOCUMENT_ID", "55")
 	t.Setenv("TONKAGO_SURVEY_BCC", "operator@example.test")
@@ -199,7 +200,7 @@ func TestSurveyConfirmationMailConfigured(t *testing.T) {
 }
 
 func TestSurveyConfirmationMailWithoutConfig(t *testing.T) {
-	objects := &formObjectsFake{}
+	objects := &controllerstest.FormObjects{}
 	mails := &mailsFake{}
 	os.Unsetenv("TONKAGO_SURVEY_CONFIRM_DOCUMENT_ID")
 	request := site.FormRequest{

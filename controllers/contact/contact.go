@@ -1,4 +1,4 @@
-package main
+package contact
 
 import (
 	"context"
@@ -36,4 +36,13 @@ func contactForm(ctx context.Context, request site.FormRequest) (site.FormResult
 		return site.FormResult{}, err
 	}
 	return site.FormResult{Redirect: request.RequestPath, Flash: "Danke! Deine Anfrage wurde gespeichert."}, nil
+}
+
+// Registrations returns this area's controller registrations for the
+// project binary (see controllers/README.md).
+func Registrations() []site.Registration {
+	return []site.Registration{
+		{Template: "site/pages/contact-demo.html", Controller: contactPage, Form: contactForm},
+		{Template: "site/pages/demo-form.html", Controller: contactPage, Form: contactForm},
+	}
 }
