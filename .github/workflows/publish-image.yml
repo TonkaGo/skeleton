@@ -14,18 +14,6 @@ on:
         description: "TonkaGoCore ref to build against"
         default: "main"
         required: false
-      shop_ref:
-        description: "TonkaGoShop ref to build against"
-        default: "main"
-        required: false
-      newsletter_ref:
-        description: "TonkaGoNewsletter ref to build against"
-        default: "main"
-        required: false
-      ai_ref:
-        description: "TonkaGoAI ref to build against"
-        default: "master"
-        required: false
 
 permissions:
   contents: read
@@ -48,30 +36,6 @@ jobs:
           token: ${{ secrets.GH_PAT }}
           path: tonkago
           submodules: recursive
-
-      - name: Check out bundles
-        uses: actions/checkout@v4
-        with:
-          repository: TonkaGo/TonkaGoShop
-          ref: ${{ inputs.shop_ref || 'main' }}
-          token: ${{ secrets.GH_PAT }}
-          path: TonkaGoShop
-
-      - name: Check out TonkaGoNewsletter
-        uses: actions/checkout@v4
-        with:
-          repository: TonkaGo/TonkaGoNewsletter
-          ref: ${{ inputs.newsletter_ref || 'main' }}
-          token: ${{ secrets.GH_PAT }}
-          path: TonkaGoNewsletter
-
-      - name: Check out TonkaGoAI
-        uses: actions/checkout@v4
-        with:
-          repository: TonkaGo/TonkaGoAI
-          ref: ${{ inputs.ai_ref || 'master' }}
-          token: ${{ secrets.GH_PAT }}
-          path: TonkaGoAI
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
