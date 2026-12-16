@@ -55,8 +55,16 @@ func main() {
 
 	if err := tonkago.Run(os.Args[1:], os.Stdout,
 		tonkago.WithScheduler(scheduler),
+		// Template helpers: functions available in every template
+		// (pages, emails, bricks) as {{ name args… }}. Add your own
+		// here — closures may capture project services (like
+		// cronJobs captures the scheduler). Core helpers: dict,
+		// slice, upper, lower, trim, default, join, add, sub, inky;
+		// view methods live on .Doc (Path, URL, Website …).
 		tonkago.WithTemplateFuncs(template.FuncMap{
 			"cronJobs": func() any { return scheduler.Status() },
+			// year is the example helper: {{ year }} in a footer.
+			"year": func() int { return time.Now().Year() },
 		}),
 		tonkago.WithControllers(pageControllers),
 	); err != nil {
