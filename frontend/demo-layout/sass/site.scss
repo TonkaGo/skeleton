@@ -1,0 +1,74 @@
+// demo-layout base styles: edit freely, rebuild with `bun run build:layout`
+// (or npm run build:layout) in frontend/, then install into the static dir
+// (scripts/build-layout.sh does both).
+
+:root {
+  --site-bg: #faf6f0;
+  --site-surface: #fffdf9;
+  --site-ink: #33241a;
+  --site-brand: #6e4522;
+  --site-accent: #b86828;
+  --site-line: #e5d9c9;
+  --site-radius: 12px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--site-bg);
+  color: var(--site-ink);
+  font-family: ui-sans-serif, "Helvetica Neue", Arial, system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+a { color: var(--site-accent); }
+
+.site-main {
+  flex: 1;
+  width: 100%;
+  max-width: 66rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 3rem;
+}
+
+.site-brand {
+  font-weight: 900;
+  color: var(--site-brand);
+  text-decoration: none;
+}
+
+.site-nav {
+  display: flex;
+  gap: 1.25rem;
+
+  a {
+    color: var(--site-ink);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 0.3rem 0.2rem;
+    border-bottom: 2px solid transparent;
+
+    &:hover,
+    &.active {
+      color: var(--site-brand);
+      border-bottom-color: var(--site-brand);
+    }
+  }
+
+  ul, li { list-style: none; margin: 0; padding: 0; }
+}
+
+.site-footer {
+  margin-top: 3rem;
+  border-top: 3px solid var(--site-brand);
+  padding: 1.25rem 1.5rem;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 720px) {
+  .site-nav { flex-wrap: wrap; }
+}
