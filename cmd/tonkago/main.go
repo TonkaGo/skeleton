@@ -1,6 +1,8 @@
 // Command tonkago bootstraps the TonkaGo core for this project: the
 // core ships serve/migrate/user/cache commands; this file is the only
-// project-owned binary entry.
+// project-owned binary entry. Page controllers register themselves —
+// the structs' action methods are the API (sitekit.Auto, ReferenceCMS
+// style: one action renders one view, forms pair as <Action>Form).
 package main
 
 import (
@@ -11,7 +13,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/TonkaGo/skeleton/controllers/test"
+	"github.com/TonkaGo/skeleton/controllers"
+	"github.com/TonkaGo/skeleton/controllers/sitekit"
 
 	"github.com/tonkago/tonkago"
 )
@@ -24,11 +27,9 @@ import (
 //
 // The skeleton intentionally ships no production controllers: grow
 // your own packages under controllers/<area>/ (site-scoped ones
-// under controllers/sites/<site-key>/) and register them here with
-// tonkago.WithControllers / tonkago.WithSiteControllers — see
-// controllers/README.md. The test controllers under
-// controllers/test/ are wired below for local verification only
-// (remove them in a real project).
+// under controllers/sites/<site-key>/) and add them to the
+// sitekit.Auto(...) call below — controllers/default.go is the
+// example to grow from.
 func main() {
 	// Project cron scheduler: the heartbeat runs hourly on the core
 	// scheduler; its status is visible in templates via cronJobs and
@@ -45,12 +46,19 @@ func main() {
 		fmt.Fprintln(os.Stderr, "Error:", err)
 		os.Exit(1)
 	}
+
+	pageControllers, err := sitekit.Auto(controllers.Default{}, controllers.Contact{})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "Error:", err)
+		os.Exit(1)
+	}
+
 	if err := tonkago.Run(os.Args[1:], os.Stdout,
 		tonkago.WithScheduler(scheduler),
 		tonkago.WithTemplateFuncs(template.FuncMap{
 			"cronJobs": func() any { return scheduler.Status() },
 		}),
-		tonkago.WithControllers(test.Registrations()),
+		tonkago.WithControllers(pageControllers),
 	); err != nil {
 		fmt.Fprintln(os.Stderr, "Error:", err)
 		os.Exit(1)
