@@ -12,6 +12,11 @@ import (
 	"time"
 
 	"github.com/tonkago/tonkago"
+
+	"github.com/TonkaGo/skeleton/controllers/contact"
+	"github.com/TonkaGo/skeleton/controllers/demo"
+	"github.com/TonkaGo/skeleton/controllers/newsletter"
+	"github.com/TonkaGo/skeleton/controllers/survey"
 )
 
 // The TonkaGoShop, TonkaGoNewsletter and TonkaGoAI bundles are NOT
@@ -19,6 +24,11 @@ import (
 // TonkaGoShop, TonkaGo/TonkaGoNewsletter, TonkaGo/TonkaGoAI) and are
 // added with tonkago.WithBundle by projects that want them. This
 // skeleton ships the core without bundles.
+//
+// Page/form controllers live one folder per template area under
+// controllers/ (see controllers/README.md). Multisite projects keep
+// site-scoped controllers under controllers/sites/<site-key>/ and
+// wire them with tonkago.WithSiteControllers("<site-key>", regs).
 func main() {
 	// Project cron scheduler: the heartbeat runs hourly on the core
 	// scheduler; its status is visible in templates via cronJobs and
@@ -40,11 +50,10 @@ func main() {
 		tonkago.WithTemplateFuncs(template.FuncMap{
 			"cronJobs": func() any { return scheduler.Status() },
 		}),
-		tonkago.WithPageController("site/pages/controller-demo.html", controllerDemo),
-		tonkago.WithPageFormController("site/pages/contact-demo.html", contactPage, contactForm),
-		tonkago.WithPageFormController("site/pages/demo-form.html", contactPage, contactForm),
-		tonkago.WithPageFormController("site/pages/newsletter-demo.html", newsletterPage, newsletterForm),
-		tonkago.WithPageFormController("site/pages/survey-demo.html", surveyPage, surveyActions.Dispatch),
+		tonkago.WithControllers(demo.Registrations()),
+		tonkago.WithControllers(contact.Registrations()),
+		tonkago.WithControllers(newsletter.Registrations()),
+		tonkago.WithControllers(survey.Registrations()),
 	); err != nil {
 		fmt.Fprintln(os.Stderr, "Error:", err)
 		os.Exit(1)
