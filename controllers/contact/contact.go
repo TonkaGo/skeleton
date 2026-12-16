@@ -8,7 +8,8 @@ import (
 	"github.com/tonkago/tonkago/site"
 )
 
-// contactSpec mirrors the demo_contact class; the library validates,
+// contactSpec mirrors the contact_request class (create it in the
+// studio class editor with the fields below); the library validates,
 // the controller only files the object (editor-style flow: folder by
 // path, unique key, create).
 var contactSpec = forms.Spec{
@@ -17,7 +18,7 @@ var contactSpec = forms.Spec{
 		{Name: "email", Label: "E-Mail", Type: forms.TypeEmail, Required: true},
 		{Name: "message", Label: "Nachricht", Type: forms.TypeTextarea, Required: true, Max: 2000},
 	},
-	ClassKey:   "demo_contact",
+	ClassKey:   "contact_request",
 	FolderPath: "/kontaktanfragen",
 	KeyBase:    "kontakt",
 }
@@ -42,7 +43,6 @@ func contactForm(ctx context.Context, request site.DocumentFormRequest) (site.Fo
 // project binary (see controllers/README.md).
 func Registrations() []site.Registration {
 	return []site.Registration{
-		{Template: "site/documents/contact-demo.html", Controller: contactPage, Form: contactForm},
-		{Template: "site/documents/demo-form.html", Controller: contactPage, Form: contactForm},
+		{Template: "site/documents/contact.html", Controller: contactPage, Form: contactForm},
 	}
 }

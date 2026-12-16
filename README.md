@@ -22,15 +22,19 @@ Starting point for a TonkaGo project (Referenz-CMS style): the project owns
 its templates, bricks, configuration and data; the CMS core is a Go
 dependency (`github.com/tonkago/tonkago`).
 
-**Role of this repository (binding):** the skeleton is a one-time
-installation/structure template. A new project starts from it once — its
-templates, controllers and `scripts/demo-setup.sh` (which creates the demo
-and form pages, shop products and confirmation documents in a running
-instance) are part of that initial load. Live projects evolve separately
-afterwards; shared reusable functionality belongs in bundles
-(TonkaGoShop, TonkaGoNewsletter, TonkaGoAI), not here. All three are
-registered in `cmd/tonkago/main.go` and load in the studio. The core and the studio never
-ship project demos.
+**Role of this repository (binding):** the skeleton is a clean, one-time
+installation/structure template — it ships no demo data. It contains the
+theme (with one example page template, `editables-test.html`, showing
+every editable), the controller folders (`controllers/defaults/`,
+`controllers/contact/`, `controllers/sites/ca/`) and the `helpers/`
+template functions; a new project starts from it once and evolves
+separately afterwards. Shared reusable functionality belongs in bundles
+(TonkaGoShop, TonkaGoNewsletter, TonkaGoAI); they are not compiled in by
+default — wire them in `cmd/tonkago/main.go` with
+`tonkago.WithBundle(...)` when a project needs them. The core and the
+studio never ship project demos. Bricks are also not part of a first
+installation: they live in the separate TonkaGoBricks repository and are
+mounted via `TONKAGO_BRICKS_DIR` when a project uses them.
 
 ```
 cmd/tonkago/      thin binary entry (bootstraps tonkago.Run)

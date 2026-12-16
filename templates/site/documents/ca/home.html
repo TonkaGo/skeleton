@@ -1,0 +1,6 @@
+{{ define "content" }}
+<section>
+  <h1>CA Home</h1>
+  {{ with .Controller }}{{ if .Value }}<p class="controller-value">{{ .Value }}</p>{{ end }}{{ end }}
+</section>
+{{ end }}
