@@ -3,5 +3,6 @@ var/*
 !var/.gitkeep
 public/*
 !public/.gitkeep
-templates/site/pages/shop-*.htmlntemplates/site/emails/shop-*.html
+templates/site/documents/shop-*.html
+templates/site/emails/shop-*.html
 cmd/tonkago/tonkago

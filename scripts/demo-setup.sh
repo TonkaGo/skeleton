@@ -66,7 +66,7 @@ DELETE_IDS=$(echo "$LIST" | python3 -c '
 import json, sys
 rows = json.load(sys.stdin)
 for row in rows:
-    if row.get("key") == "demo" and row.get("type") == "page":
+    if row.get("key") == "demo" and row.get("type") == "document":
         print(row["id"])
 ' || true)
 for id in $DELETE_IDS; do
@@ -75,14 +75,14 @@ done
 
 # --- create the page with the skeleton demo template ---
 BODY=$(curl -s -b "$JAR" -X POST "$API/documents" -H "X-CSRF-Token: $CSRF" -H "Content-Type: application/json" \
-  -d '{"site_id":1,"key":"demo","type":"page","template":"site/pages/demo.html","language":"de"}')
+  -d '{"site_id":1,"key":"demo","type":"document","template":"site/documents/demo.html","language":"de"}')
 DOC_ID=$(echo "$BODY" | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
 [ -n "${DOC_ID:-}" ] || fail "document create: $BODY"
 
 # --- settings (template rides along like the studio form does) ---
 code=$(curl -s -o /dev/null -w "%{http_code}" -b "$JAR" -X PUT "$API/documents/$DOC_ID/settings" \
   -H "X-CSRF-Token: $CSRF" -H "Content-Type: application/json" \
-  -d '{"template":"site/pages/demo.html","seo_title":"Tonka-Rösterei Demo","nav_name":"Demo"}')
+  -d '{"template":"site/documents/demo.html","seo_title":"Tonka-Rösterei Demo","nav_name":"Demo"}')
 [ "$code" = "200" ] || fail "settings = $code"
 
 # --- editables payload: every base editable plus all five bricks ---
@@ -171,7 +171,7 @@ import json, sys
 rows = json.load(sys.stdin)
 key = sys.argv[1]
 for row in rows:
-    if row.get("key") == key and row.get("type") == "page":
+    if row.get("key") == key and row.get("type") == "document":
         print(row["id"])
         break
 ' "$key" || true)
@@ -192,10 +192,10 @@ for row in rows:
   [ "$code" = "200" ] || fail "publish $key = $code"
   echo "$id"
 }
-CONTACT_ID=$(ensure_page "kontakt-demo" "site/pages/contact-demo.html" "Kontakt-Demo")
-FORM_DEMO_ID=$(ensure_page "form-demo" "site/pages/demo-form.html" "Formular-Demo")
+CONTACT_ID=$(ensure_page "kontakt-demo" "site/documents/contact-demo.html" "Kontakt-Demo")
+FORM_DEMO_ID=$(ensure_page "form-demo" "site/documents/demo-form.html" "Formular-Demo")
 say "backend-editable form demo: /form-demo (Dokument $FORM_DEMO_ID)"
-SURVEY_ID=$(ensure_page "umfrage-demo" "site/pages/survey-demo.html" "Umfrage-Demo")
+SURVEY_ID=$(ensure_page "umfrage-demo" "site/documents/survey-demo.html" "Umfrage-Demo")
 say "form demo pages: /kontakt-demo (Dokument $CONTACT_ID), /umfrage-demo (Dokument $SURVEY_ID)"
 
 # --- survey confirmation email document (published) ---
@@ -222,12 +222,12 @@ say "survey confirmation email document: $SURVEY_MAIL_ID (TONKAGO_SURVEY_CONFIRM
 SHOP_TEMPLATE_ROOT="$SKELETON_ROOT/../TonkaGoShop/templates/site"
 if [ -d "$SHOP_TEMPLATE_ROOT" ]; then
   mkdir -p "$SKELETON_ROOT/templates/site/pages" "$SKELETON_ROOT/templates/site/emails"
-  cp -f "$SHOP_TEMPLATE_ROOT/pages/shop-catalog.html" "$SKELETON_ROOT/templates/site/pages/"
-  cp -f "$SHOP_TEMPLATE_ROOT/pages/shop-product.html" "$SKELETON_ROOT/templates/site/pages/"
-  cp -f "$SHOP_TEMPLATE_ROOT/pages/shop-checkout.html" "$SKELETON_ROOT/templates/site/pages/"
-  cp -f "$SHOP_TEMPLATE_ROOT/pages/shop-cart.html" "$SKELETON_ROOT/templates/site/pages/"
-  cp -f "$SHOP_TEMPLATE_ROOT/pages/shop-confirm.html" "$SKELETON_ROOT/templates/site/pages/"
-  cp -f "$SHOP_TEMPLATE_ROOT/pages/shop-rental.html" "$SKELETON_ROOT/templates/site/pages/"
+  cp -f "$SHOP_TEMPLATE_ROOT/pages/shop-catalog.html" "$SKELETON_ROOT/templates/site/documents/"
+  cp -f "$SHOP_TEMPLATE_ROOT/pages/shop-product.html" "$SKELETON_ROOT/templates/site/documents/"
+  cp -f "$SHOP_TEMPLATE_ROOT/pages/shop-checkout.html" "$SKELETON_ROOT/templates/site/documents/"
+  cp -f "$SHOP_TEMPLATE_ROOT/pages/shop-cart.html" "$SKELETON_ROOT/templates/site/documents/"
+  cp -f "$SHOP_TEMPLATE_ROOT/pages/shop-confirm.html" "$SKELETON_ROOT/templates/site/documents/"
+  cp -f "$SHOP_TEMPLATE_ROOT/pages/shop-rental.html" "$SKELETON_ROOT/templates/site/documents/"
   cp -f "$SHOP_TEMPLATE_ROOT/emails/shop-order-confirm.html" "$SKELETON_ROOT/templates/site/emails/"
   say "shop templates copied from TonkaGoShop"
 fi
@@ -424,12 +424,12 @@ ensure_class "shop_reservation_contact" "ShopReservierungKontakt" "$RESERVATION_
 say "shop classes ensured (product, category, variant, discount, order)"
 
 # --- shop pages (catalog, product, checkout) ---
-SHOP_ID=$(ensure_page "shop" "site/pages/shop-catalog.html" "Shop")
-SHOP_PRODUCT_ID=$(ensure_page "shop/produkt" "site/pages/shop-product.html" "Produkt")
-SHOP_CHECKOUT_ID=$(ensure_page "shop/bestellung" "site/pages/shop-checkout.html" "Bestellung")
-SHOP_CART_ID=$(ensure_page "shop/warenkorb" "site/pages/shop-cart.html" "Warenkorb")
-SHOP_CONFIRM_ID=$(ensure_page "shop/bestaetigung" "site/pages/shop-confirm.html" "Bestätigung")
-SHOP_RENTAL_ID=$(ensure_page "shop/vermietung" "site/pages/shop-rental.html" "Vermietung")
+SHOP_ID=$(ensure_page "shop" "site/documents/shop-catalog.html" "Shop")
+SHOP_PRODUCT_ID=$(ensure_page "shop/produkt" "site/documents/shop-product.html" "Produkt")
+SHOP_CHECKOUT_ID=$(ensure_page "shop/bestellung" "site/documents/shop-checkout.html" "Bestellung")
+SHOP_CART_ID=$(ensure_page "shop/warenkorb" "site/documents/shop-cart.html" "Warenkorb")
+SHOP_CONFIRM_ID=$(ensure_page "shop/bestaetigung" "site/documents/shop-confirm.html" "Bestätigung")
+SHOP_RENTAL_ID=$(ensure_page "shop/vermietung" "site/documents/shop-rental.html" "Vermietung")
 say "shop pages: /shop (Dokument $SHOP_ID), /shop/produkt ($SHOP_PRODUCT_ID), /shop/bestellung ($SHOP_CHECKOUT_ID)"
 
 # --- two demo products under /shop (idempotent by key) ---

@@ -36,7 +36,7 @@ var surveySpec = forms.Spec{
 // management from the view controller: create, update, delete).
 var surveyActions = forms.Actions{
 	Field: "action",
-	Submit: func(ctx context.Context, request site.FormRequest) (site.FormResult, error) {
+	Submit: func(ctx context.Context, request site.DocumentFormRequest) (site.FormResult, error) {
 		return surveyCreate(ctx, request)
 	},
 	Named: map[string]forms.ActionFunc{
@@ -45,7 +45,7 @@ var surveyActions = forms.Actions{
 	},
 }
 
-func surveyPage(ctx context.Context, request site.PageRequest) (map[string]any, error) {
+func surveyPage(ctx context.Context, request site.DocumentRequest) (map[string]any, error) {
 	page, err := request.Objects.List(ctx, site.ObjectFilter{
 		ClassKey: surveySpec.ClassKey, Order: "created desc", PerPage: 20,
 	})
@@ -70,7 +70,7 @@ func surveyPage(ctx context.Context, request site.PageRequest) (map[string]any, 
 	return data, nil
 }
 
-func surveyCreate(ctx context.Context, request site.FormRequest) (site.FormResult, error) {
+func surveyCreate(ctx context.Context, request site.DocumentFormRequest) (site.FormResult, error) {
 	result := forms.ParseRequest(surveySpec, request)
 	if !result.OK {
 		return site.FormResult{Errors: result.Errors}, nil
@@ -86,7 +86,7 @@ func surveyCreate(ctx context.Context, request site.FormRequest) (site.FormResul
 	return site.FormResult{Redirect: request.RequestPath, Flash: "Danke für deine Teilnahme! Die Bestätigung ist unterwegs."}, nil
 }
 
-func surveyUpdate(ctx context.Context, request site.FormRequest) (site.FormResult, error) {
+func surveyUpdate(ctx context.Context, request site.DocumentFormRequest) (site.FormResult, error) {
 	id, err := strconv.ParseInt(request.Values.Get("id"), 10, 64)
 	if err != nil || id < 1 {
 		return site.FormResult{}, fmt.Errorf("update requires a valid id")
@@ -105,7 +105,7 @@ func surveyUpdate(ctx context.Context, request site.FormRequest) (site.FormResul
 	return site.FormResult{Redirect: request.RequestPath, Flash: "Eintrag aktualisiert."}, nil
 }
 
-func surveyDelete(ctx context.Context, request site.FormRequest) (site.FormResult, error) {
+func surveyDelete(ctx context.Context, request site.DocumentFormRequest) (site.FormResult, error) {
 	id, err := strconv.ParseInt(request.Values.Get("id"), 10, 64)
 	if err != nil || id < 1 {
 		return site.FormResult{}, fmt.Errorf("delete requires a valid id")
@@ -120,7 +120,7 @@ func surveyDelete(ctx context.Context, request site.FormRequest) (site.FormResul
 // sendSurveyConfirmation sends the configured confirmation email
 // document to the participant; an optional operator address rides
 // along as Bcc (envelope only).
-func sendSurveyConfirmation(ctx context.Context, request site.FormRequest, result forms.Result, entryID int64) error {
+func sendSurveyConfirmation(ctx context.Context, request site.DocumentFormRequest, result forms.Result, entryID int64) error {
 	if request.Email == nil {
 		return nil
 	}
@@ -148,6 +148,6 @@ func sendSurveyConfirmation(ctx context.Context, request site.FormRequest, resul
 // project binary (see controllers/README.md).
 func Registrations() []site.Registration {
 	return []site.Registration{
-		{Template: "site/pages/survey-demo.html", Controller: surveyPage, Form: surveyActions.Dispatch},
+		{Template: "site/documents/survey-demo.html", Controller: surveyPage, Form: surveyActions.Dispatch},
 	}
 }

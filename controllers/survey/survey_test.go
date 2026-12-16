@@ -30,11 +30,11 @@ func (m *mailsFake) Send(_ context.Context, message site.EmailMessage) (site.Ema
 }
 
 func TestSurveyTemplateRendersFormAndActions(t *testing.T) {
-	source, err := os.ReadFile("../../templates/site/pages/survey-demo.html")
+	source, err := os.ReadFile("../../templates/site/documents/survey-demo.html")
 	if err != nil {
 		t.Fatal(err)
 	}
-	view, err := template.New("page").Funcs(tonkago.TemplateFuncs()).Parse(string(source))
+	view, err := template.New("document").Funcs(tonkago.TemplateFuncs()).Parse(string(source))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -82,7 +82,7 @@ func TestSurveyTemplateRendersFormAndActions(t *testing.T) {
 func TestSurveyCreatePublishesAndConfirms(t *testing.T) {
 	objects := &controllerstest.FormObjects{}
 	mails := &mailsFake{}
-	request := site.FormRequest{
+	request := site.DocumentFormRequest{
 		Objects: objects, Email: mails, RequestPath: "/umfrage-demo",
 		Values: url.Values{
 			"name": {"Maria"}, "email": {"maria@example.test"}, "rating": {"8"},
@@ -110,7 +110,7 @@ func TestSurveyCreatePublishesAndConfirms(t *testing.T) {
 
 func TestSurveyUpdateAndDelete(t *testing.T) {
 	objects := &controllerstest.FormObjects{}
-	update := site.FormRequest{Objects: objects, RequestPath: "/umfrage-demo", Values: url.Values{
+	update := site.DocumentFormRequest{Objects: objects, RequestPath: "/umfrage-demo", Values: url.Values{
 		"action": {"update"}, "id": {"7"},
 		"name": {"Maria"}, "email": {"maria@example.test"}, "rating": {"9"}, "topic": {"service"},
 	}}
@@ -128,7 +128,7 @@ func TestSurveyUpdateAndDelete(t *testing.T) {
 	if result.Flash == "" {
 		t.Fatalf("no flash after update")
 	}
-	del := site.FormRequest{Objects: objects, RequestPath: "/umfrage-demo", Values: url.Values{
+	del := site.DocumentFormRequest{Objects: objects, RequestPath: "/umfrage-demo", Values: url.Values{
 		"action": {"delete"}, "id": {"7"},
 	}}
 	if _, err := surveyActions.Dispatch(context.Background(), del); err != nil {
@@ -138,7 +138,7 @@ func TestSurveyUpdateAndDelete(t *testing.T) {
 		t.Fatalf("deleted = %v", objects.Deleted)
 	}
 	// Without an id the action fails loudly.
-	bad := site.FormRequest{Objects: objects, Values: url.Values{"action": {"delete"}}}
+	bad := site.DocumentFormRequest{Objects: objects, Values: url.Values{"action": {"delete"}}}
 	if _, err := surveyActions.Dispatch(context.Background(), bad); err == nil {
 		t.Fatalf("delete without id accepted")
 	}
@@ -146,7 +146,7 @@ func TestSurveyUpdateAndDelete(t *testing.T) {
 
 func TestSurveyValidationErrorsBlockActions(t *testing.T) {
 	objects := &controllerstest.FormObjects{}
-	request := site.FormRequest{Objects: objects, Values: url.Values{
+	request := site.DocumentFormRequest{Objects: objects, Values: url.Values{
 		"action": {"update"}, "id": {"7"}, "email": {"nope"},
 	}}
 	result, err := surveyActions.Dispatch(context.Background(), request)
@@ -160,7 +160,7 @@ func TestSurveyValidationErrorsBlockActions(t *testing.T) {
 
 func TestSurveyPageListsAndPrefills(t *testing.T) {
 	objects := &surveyReader{}
-	data, err := surveyPage(context.Background(), site.PageRequest{Objects: objects})
+	data, err := surveyPage(context.Background(), site.DocumentRequest{Objects: objects})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -178,7 +178,7 @@ func TestSurveyConfirmationMailConfigured(t *testing.T) {
 	mails := &mailsFake{}
 	t.Setenv("TONKAGO_SURVEY_CONFIRM_DOCUMENT_ID", "55")
 	t.Setenv("TONKAGO_SURVEY_BCC", "operator@example.test")
-	request := site.FormRequest{
+	request := site.DocumentFormRequest{
 		Objects: objects, Email: mails, RequestPath: "/umfrage-demo",
 		Values: url.Values{
 			"name": {"Maria"}, "email": {"maria@example.test"}, "rating": {"5"}, "topic": {"qualitaet"},
@@ -203,7 +203,7 @@ func TestSurveyConfirmationMailWithoutConfig(t *testing.T) {
 	objects := &controllerstest.FormObjects{}
 	mails := &mailsFake{}
 	os.Unsetenv("TONKAGO_SURVEY_CONFIRM_DOCUMENT_ID")
-	request := site.FormRequest{
+	request := site.DocumentFormRequest{
 		Objects: objects, Email: mails, RequestPath: "/umfrage-demo",
 		Values: url.Values{
 			"name": {"Maria"}, "email": {"maria@example.test"}, "rating": {"5"}, "topic": {"qualitaet"},

@@ -339,7 +339,7 @@ func Update(ctx context.Context, objects site.FormObjects, id int64, result Resu
 }
 
 // ActionFunc is one controller action behind a submit button.
-type ActionFunc func(context.Context, site.FormRequest) (site.FormResult, error)
+type ActionFunc func(context.Context, site.DocumentFormRequest) (site.FormResult, error)
 
 // Actions dispatches a protected form post onto one of several
 // handlers: the action field (default "action") selects the button;
@@ -353,7 +353,7 @@ type Actions struct {
 }
 
 // Dispatch runs the selected handler.
-func (a Actions) Dispatch(ctx context.Context, request site.FormRequest) (site.FormResult, error) {
+func (a Actions) Dispatch(ctx context.Context, request site.DocumentFormRequest) (site.FormResult, error) {
 	field := a.Field
 	if field == "" {
 		field = "action"
@@ -382,6 +382,6 @@ func (a Actions) Dispatch(ctx context.Context, request site.FormRequest) (site.F
 }
 
 // ParseRequest is a convenience wrapper around Parse for form requests.
-func ParseRequest(spec Spec, request site.FormRequest) Result {
+func ParseRequest(spec Spec, request site.DocumentFormRequest) Result {
 	return Parse(spec, request.Values)
 }

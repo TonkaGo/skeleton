@@ -11,7 +11,7 @@ import (
 
 func TestControllerDemo(t *testing.T) {
 	objects := &controllerstest.Objects{}
-	data, err := controllerDemo(context.Background(), site.PageRequest{Objects: objects, Preview: true})
+	data, err := controllerDemo(context.Background(), site.DocumentRequest{Objects: objects, Preview: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -24,7 +24,7 @@ func TestControllerDemo(t *testing.T) {
 	}
 	expected := errors.New("database failure")
 	objects.Err = expected
-	if _, err := controllerDemo(context.Background(), site.PageRequest{Objects: objects}); !errors.Is(err, expected) {
+	if _, err := controllerDemo(context.Background(), site.DocumentRequest{Objects: objects}); !errors.Is(err, expected) {
 		t.Fatalf("controller error = %v", err)
 	}
 }

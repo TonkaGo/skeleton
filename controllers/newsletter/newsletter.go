@@ -13,14 +13,14 @@ import (
 
 const newsletterDemoConsent = "Ich möchte den Newsletter erhalten und kann mich jederzeit abmelden."
 
-func newsletterPage(_ context.Context, request site.PageRequest) (map[string]any, error) {
+func newsletterPage(_ context.Context, request site.DocumentRequest) (map[string]any, error) {
 	return map[string]any{
 		"Requested":   request.Query.Get("requested") == "1",
 		"ConsentText": newsletterDemoConsent,
 	}, nil
 }
 
-func newsletterForm(ctx context.Context, request site.FormRequest) (site.FormResult, error) {
+func newsletterForm(ctx context.Context, request site.DocumentFormRequest) (site.FormResult, error) {
 	email := strings.TrimSpace(request.Values.Get("email"))
 	fieldErrors := map[string]string{}
 	address, err := mail.ParseAddress(email)
@@ -52,6 +52,6 @@ func newsletterForm(ctx context.Context, request site.FormRequest) (site.FormRes
 // project binary (see controllers/README.md).
 func Registrations() []site.Registration {
 	return []site.Registration{
-		{Template: "site/pages/newsletter-demo.html", Controller: newsletterPage, Form: newsletterForm},
+		{Template: "site/documents/newsletter-demo.html", Controller: newsletterPage, Form: newsletterForm},
 	}
 }
