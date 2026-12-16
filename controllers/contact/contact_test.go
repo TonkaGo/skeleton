@@ -16,11 +16,11 @@ import (
 )
 
 func TestContactTemplateEscapesValuesAndDisablesPreview(t *testing.T) {
-	source, err := os.ReadFile("../../templates/site/pages/contact-demo.html")
+	source, err := os.ReadFile("../../templates/site/documents/contact-demo.html")
 	if err != nil {
 		t.Fatal(err)
 	}
-	view, err := template.New("page").Parse(string(source))
+	view, err := template.New("document").Parse(string(source))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -69,11 +69,11 @@ func (fakeDocEditables) Area(string) string                        { return "" }
 func (fakeDocEditables) Value(string) any                          { return "" }
 
 func TestDemoFormTemplateCombinesEditablesAndForm(t *testing.T) {
-	source, err := os.ReadFile("../../templates/site/pages/demo-form.html")
+	source, err := os.ReadFile("../../templates/site/documents/demo-form.html")
 	if err != nil {
 		t.Fatal(err)
 	}
-	view, err := template.New("page").Funcs(tonkago.TemplateFuncs()).Parse(string(source))
+	view, err := template.New("document").Funcs(tonkago.TemplateFuncs()).Parse(string(source))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -110,7 +110,7 @@ func TestDemoFormTemplateCombinesEditablesAndForm(t *testing.T) {
 
 func TestContactFormValidationAndCreation(t *testing.T) {
 	objects := &controllerstest.FormObjects{}
-	request := site.FormRequest{Objects: objects, RequestPath: "/kontakt", Values: url.Values{
+	request := site.DocumentFormRequest{Objects: objects, RequestPath: "/kontakt", Values: url.Values{
 		"name": {"Test"}, "email": {"test@example.test"}, "message": {"Hello"},
 	}}
 	result, err := contactForm(context.Background(), request)

@@ -26,7 +26,7 @@ func (n *demoNewsletter) Subscribe(_ context.Context, input site.NewsletterSubsc
 func TestNewsletterDemoForm(t *testing.T) {
 	t.Setenv("TONKAGO_NEWSLETTER_CONFIRM_DOCUMENT_ID", "42")
 	sender := &demoNewsletter{}
-	request := site.FormRequest{Newsletter: sender, RequestPath: "/newsletter", Values: url.Values{
+	request := site.DocumentFormRequest{Newsletter: sender, RequestPath: "/newsletter", Values: url.Values{
 		"email": {"subscriber@example.test"}, "consent": {"yes"},
 	}}
 	result, err := newsletterForm(context.Background(), request)
@@ -59,11 +59,11 @@ func TestNewsletterDemoForm(t *testing.T) {
 }
 
 func TestNewsletterDemoPreviewAndEscaping(t *testing.T) {
-	source, err := os.ReadFile("../../templates/site/pages/newsletter-demo.html")
+	source, err := os.ReadFile("../../templates/site/documents/newsletter-demo.html")
 	if err != nil {
 		t.Fatal(err)
 	}
-	view, err := template.New("page").Parse(string(source))
+	view, err := template.New("document").Parse(string(source))
 	if err != nil {
 		t.Fatal(err)
 	}

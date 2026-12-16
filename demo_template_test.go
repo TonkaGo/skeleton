@@ -165,7 +165,7 @@ func TestDemoTemplateEndToEnd(t *testing.T) {
 	if code == http.StatusOK {
 		_ = json.Unmarshal(body, &existing)
 		for _, document := range existing {
-			if document.Key == "demo" && document.Type == "page" {
+			if document.Key == "demo" && document.Type == "document" {
 				_, _ = requestJSON(http.MethodDelete,
 					fmt.Sprintf("/admin/api/v1/documents/%d?force=true", document.ID), "")
 			}
@@ -173,7 +173,7 @@ func TestDemoTemplateEndToEnd(t *testing.T) {
 	}
 
 	code, body = requestJSON(http.MethodPost, "/admin/api/v1/documents",
-		`{"site_id":1,"key":"demo","type":"page","template":"site/pages/demo.html","language":"de"}`)
+		`{"site_id":1,"key":"demo","type":"document","template":"site/documents/demo.html","language":"de"}`)
 	if code != http.StatusCreated {
 		t.Fatalf("create demo page = %d (%s)", code, body)
 	}
@@ -184,7 +184,7 @@ func TestDemoTemplateEndToEnd(t *testing.T) {
 
 	// The theme lists the demo template for the studio.
 	code, body = requestJSON(http.MethodGet, "/admin/api/v1/document-templates", "")
-	if code != http.StatusOK || !strings.Contains(string(body), "site/pages/demo.html") {
+	if code != http.StatusOK || !strings.Contains(string(body), "site/documents/demo.html") {
 		t.Fatalf("demo template not listed = %d (%s)", code, body)
 	}
 
@@ -192,7 +192,7 @@ func TestDemoTemplateEndToEnd(t *testing.T) {
 	// along like the studio settings form does).
 	code, body = requestJSON(http.MethodPut,
 		fmt.Sprintf("/admin/api/v1/documents/%d/settings", created.ID),
-		`{"template":"site/pages/demo.html","seo_title":"Demo","nav_name":"Demo"}`)
+		`{"template":"site/documents/demo.html","seo_title":"Demo","nav_name":"Demo"}`)
 	if code != http.StatusOK {
 		t.Fatalf("settings = %d (%s)", code, body)
 	}

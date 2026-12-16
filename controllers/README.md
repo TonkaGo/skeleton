@@ -17,7 +17,7 @@ Each area package exposes one entry point:
 // project binary.
 func Registrations() []site.Registration {
 	return []site.Registration{
-		{Template: "site/pages/contact.html", Controller: contactPage, Form: contactForm},
+		{Template: "site/documents/contact.html", Controller: contactPage, Form: contactForm},
 	}
 }
 ```
@@ -31,7 +31,7 @@ tonkago.WithSiteControllers("shop", shopArea.Registrations()), // one site
 
 Rules:
 
-- Templates are `site/pages/*.html`; a registration needs a page
+- Templates are `site/documents/*.html`; a registration needs a page
   controller, a form controller, or both.
 - Page and form controllers register independently: a form-only
   registration next to a page-only one for the same template merges.

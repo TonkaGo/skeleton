@@ -264,16 +264,16 @@ func TestUpdateWritesData(t *testing.T) {
 func TestActionsDispatch(t *testing.T) {
 	submitCalled, updateCalled, deleteCalled := 0, 0, 0
 	actions := Actions{
-		Submit: func(ctx context.Context, request site.FormRequest) (site.FormResult, error) {
+		Submit: func(ctx context.Context, request site.DocumentFormRequest) (site.FormResult, error) {
 			submitCalled++
 			return site.FormResult{Redirect: "/"}, nil
 		},
 		Named: map[string]ActionFunc{
-			"update": func(ctx context.Context, request site.FormRequest) (site.FormResult, error) {
+			"update": func(ctx context.Context, request site.DocumentFormRequest) (site.FormResult, error) {
 				updateCalled++
 				return site.FormResult{Redirect: "/"}, nil
 			},
-			"delete": func(ctx context.Context, request site.FormRequest) (site.FormResult, error) {
+			"delete": func(ctx context.Context, request site.DocumentFormRequest) (site.FormResult, error) {
 				deleteCalled++
 				return site.FormResult{Redirect: "/"}, nil
 			},
@@ -281,7 +281,7 @@ func TestActionsDispatch(t *testing.T) {
 	}
 	run := func(values url.Values) site.FormResult {
 		t.Helper()
-		result, err := actions.Dispatch(context.Background(), site.FormRequest{Values: values})
+		result, err := actions.Dispatch(context.Background(), site.DocumentFormRequest{Values: values})
 		if err != nil {
 			t.Fatalf("dispatch: %v", err)
 		}

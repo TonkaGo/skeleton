@@ -22,11 +22,11 @@ var contactSpec = forms.Spec{
 	KeyBase:    "kontakt",
 }
 
-func contactPage(_ context.Context, request site.PageRequest) (map[string]any, error) {
+func contactPage(_ context.Context, request site.DocumentRequest) (map[string]any, error) {
 	return map[string]any{"Submitted": request.Query.Get("submitted") == "1"}, nil
 }
 
-func contactForm(ctx context.Context, request site.FormRequest) (site.FormResult, error) {
+func contactForm(ctx context.Context, request site.DocumentFormRequest) (site.FormResult, error) {
 	result := forms.ParseRequest(contactSpec, request)
 	if !result.OK {
 		return site.FormResult{Errors: result.Errors}, nil
@@ -42,7 +42,7 @@ func contactForm(ctx context.Context, request site.FormRequest) (site.FormResult
 // project binary (see controllers/README.md).
 func Registrations() []site.Registration {
 	return []site.Registration{
-		{Template: "site/pages/contact-demo.html", Controller: contactPage, Form: contactForm},
-		{Template: "site/pages/demo-form.html", Controller: contactPage, Form: contactForm},
+		{Template: "site/documents/contact-demo.html", Controller: contactPage, Form: contactForm},
+		{Template: "site/documents/demo-form.html", Controller: contactPage, Form: contactForm},
 	}
 }

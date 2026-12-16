@@ -1,0 +1,7 @@
+{{ define "content" }}
+<section class="test-template test-template-a">
+  <h1>Test-Template A</h1>
+  <p>Erstes Test-Template (<code>site/documents/test-a.html</code>) — in den Seiten-Einstellungen als Template direkt wählbar. Mit Controller-Key <code>test-b</code> rendert dieselbe Seite stattdessen die feste View <code>test-b.html</code>.</p>
+  {{ with .Controller }}{{ if .Value }}<p class="controller-value">Controller-Wert: {{ .Value }}</p>{{ end }}{{ end }}
+</section>
+{{ end }}
