@@ -5,8 +5,10 @@ page logic and its form logic stay together in one package:
 
 ```
 controllers/
+  defaults/    fixed-view actions (default.home, default.video, …)
+  contact/     form example (page + form in one package)
+  sites/ca/    site-scoped example (wired for site key "ca")
   <area>/                  Registrations() []site.Registration (all sites)
-  sites/<site-key>/<area>/ Registrations() []site.Registration (one site only)
   controllerstest/         shared test fakes
 ```
 
@@ -25,8 +27,9 @@ func Registrations() []site.Registration {
 `cmd/tonkago/main.go` only wires the packages together:
 
 ```go
-tonkago.WithControllers(contact.Registrations()),              // all sites
-tonkago.WithSiteControllers("shop", shopArea.Registrations()), // one site
+tonkago.WithControllers(defaults.Registrations()),     // all sites
+tonkago.WithControllers(contact.Registrations()),      // all sites
+tonkago.WithSiteControllers("ca", ca.Registrations()), // site "ca" only
 ```
 
 Rules:

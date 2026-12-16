@@ -1,9 +1,10 @@
 package skeleton_test
 
-// Demo-Template test (Tonka-Rösterei theme): the skeleton starts the
-// real tonkago server with its own theme and the core bricks, creates
-// the demo page through the studio API, publishes it and asserts every
-// editable on the public page and in the editmode preview.
+// Editables example test: the skeleton starts the real tonkago
+// server with its own theme (no bricks needed), creates a page with
+// the editables-test template through the studio API, publishes it
+// and asserts the placed editables on the public page and in the
+// editmode preview.
 
 import (
 	"bytes"
@@ -22,36 +23,20 @@ import (
 	tonkago "github.com/tonkago/tonkago"
 )
 
-// demoEditables is the stored-editable payload the studio sends for the
-// demo page: every base editable plus all five bricks in two areas.
-func demoEditables() []map[string]any {
+// exampleEditables is the stored-editable payload for the example
+// page: the flat core editables the template places.
+func exampleEditables() []map[string]any {
 	return []map[string]any{
-		{"name": "kicker", "type": "input", "data": map[string]any{"text": "Handgeröstet seit 1998"}},
-		{"name": "headline", "type": "input", "data": map[string]any{"text": "Die Tonka-Rösterei"}},
-		{"name": "intro", "type": "textarea", "data": map[string]any{"text": "Kleine Chargen, große Aromen — direkt aus der Rösttrommel."}},
-		{"name": "cta_link", "type": "link", "data": map[string]any{"target": "https://example.com/shop", "label": "Zum Shop"}},
-		{"name": "hero_image", "type": "image", "data": map[string]any{"asset_id": "7", "alt": "Rösttrommel", "title": "Rösttrommel"}},
-		{"name": "story", "type": "wysiwyg", "data": map[string]any{"text": "<p>Wir rösten <b>langsam</b> bei niedriger Hitze.</p>"}},
-		{"name": "sidebar_note", "type": "textarea", "data": map[string]any{"text": "Abholung donnerstags."}},
-		{"name": "card_style", "type": "select", "data": map[string]any{"text": "dark"}},
-		{"name": "areas:main", "type": "block", "data": map[string]any{
-			"bricks": []any{
-				map[string]any{"id": "b1", "type": "headline", "data": map[string]any{"text": "Sorten des Monats"}},
-				map[string]any{"id": "b2", "type": "richtext", "data": map[string]any{"text": "<p>Tonka-Bohne trifft <i>Ethiopien</i>.</p>"}},
-				map[string]any{"id": "b3", "type": "image", "data": map[string]any{"asset_id": "7", "caption": "Frische Bohne"}},
-				map[string]any{"id": "b4", "type": "gallery", "data": map[string]any{"asset_ids": []any{"7", "8"}}},
-				map[string]any{"id": "b5", "type": "link", "data": map[string]any{"target": "https://example.com/news", "label": "Newsletter"}},
-			},
-		}},
-		{"name": "areas:sidebar", "type": "block", "data": map[string]any{
-			"bricks": []any{
-				map[string]any{"id": "s1", "type": "headline", "data": map[string]any{"text": "Öffnungszeiten"}},
-			},
-		}},
+		{"name": "demo_title", "type": "input", "data": map[string]any{"text": "Editables-Test"}},
+		{"name": "demo_textarea", "type": "textarea", "data": map[string]any{"text": "Freitext aus dem Textarea-Editable."}},
+		{"name": "demo_wysiwyg", "type": "wysiwyg", "data": map[string]any{"text": "<p>Gestylter <b>Text</b>.</p>"}},
+		{"name": "demo_select", "type": "select", "data": map[string]any{"text": "zwei"}},
+		{"name": "demo_image", "type": "image", "data": map[string]any{"asset_id": "7", "alt": "Rösttrommel", "title": "Rösttrommel"}},
+		{"name": "demo_link", "type": "link", "data": map[string]any{"target": "https://example.com", "label": "Beispiel-Link"}},
 	}
 }
 
-func TestDemoTemplateEndToEnd(t *testing.T) {
+func TestEditablesTemplateEndToEnd(t *testing.T) {
 	databaseURL := os.Getenv("TEST_DATABASE_URL")
 	if databaseURL == "" {
 		t.Skip("TEST_DATABASE_URL not set (scripts/test-db.sh)")
@@ -69,10 +54,15 @@ func TestDemoTemplateEndToEnd(t *testing.T) {
 	t.Setenv("TONKAGO_BIND_ADDR", "127.0.0.1:8077")
 	t.Setenv("TONKAGO_DATA_DIR", t.TempDir())
 	// The test process runs in the skeleton package dir; the theme is
-	// the skeleton's own templates folder, the bricks come from the
-	// core checkout (local replace).
+	// the skeleton's own templates folder. No bricks are mounted:
+	// the example page must work on a first installation without the
+	// separate bricks repository.
+	bricksDir := filepath.Join(t.TempDir(), "bricks")
+	if err := os.MkdirAll(bricksDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
 	t.Setenv("TONKAGO_THEMES_DIR", "./templates")
-	t.Setenv("TONKAGO_BRICKS_DIR", filepath.Join(repoRoot, "bricks"))
+	t.Setenv("TONKAGO_BRICKS_DIR", bricksDir)
 	t.Setenv("TONKAGO_ADMIN_DIST_DIR", "")
 	t.Setenv("TONKAGO_COOKIE_SECURE", "false")
 	t.Setenv("TONKAGO_SESSION_SECRET", strings.Repeat("s", 64))
@@ -134,7 +124,7 @@ func TestDemoTemplateEndToEnd(t *testing.T) {
 	}
 	csrf := login()
 
-	// --- create + configure + publish the demo page ---
+	// --- create + configure + publish the example page ---
 	requestJSON := func(method, target, body string) (int, []byte) {
 		var reader io.Reader
 		if body != "" {
@@ -154,8 +144,8 @@ func TestDemoTemplateEndToEnd(t *testing.T) {
 		return response.StatusCode, responseBody
 	}
 
-	// A reused test database may still hold a demo page from a previous
-	// run — purge it (children first would be overkill here).
+	// A reused test database may still hold an example page from a
+	// previous run — purge it.
 	code, body := requestJSON(http.MethodGet, "/admin/api/v1/documents", "")
 	var existing []struct {
 		ID   int64  `json:"id"`
@@ -165,7 +155,7 @@ func TestDemoTemplateEndToEnd(t *testing.T) {
 	if code == http.StatusOK {
 		_ = json.Unmarshal(body, &existing)
 		for _, document := range existing {
-			if document.Key == "demo" && document.Type == "document" {
+			if document.Key == "editables-test" && document.Type == "document" {
 				_, _ = requestJSON(http.MethodDelete,
 					fmt.Sprintf("/admin/api/v1/documents/%d?force=true", document.ID), "")
 			}
@@ -173,30 +163,29 @@ func TestDemoTemplateEndToEnd(t *testing.T) {
 	}
 
 	code, body = requestJSON(http.MethodPost, "/admin/api/v1/documents",
-		`{"site_id":1,"key":"demo","type":"document","template":"site/documents/demo.html","language":"de"}`)
+		`{"site_id":1,"key":"editables-test","type":"document","template":"site/documents/editables-test.html","language":"de"}`)
 	if code != http.StatusCreated {
-		t.Fatalf("create demo page = %d (%s)", code, body)
+		t.Fatalf("create example page = %d (%s)", code, body)
 	}
 	var created struct {
 		ID int64 `json:"id"`
 	}
 	_ = json.Unmarshal(body, &created)
 
-	// The theme lists the demo template for the studio.
+	// The theme lists the example template for the studio.
 	code, body = requestJSON(http.MethodGet, "/admin/api/v1/document-templates", "")
-	if code != http.StatusOK || !strings.Contains(string(body), "site/documents/demo.html") {
-		t.Fatalf("demo template not listed = %d (%s)", code, body)
+	if code != http.StatusOK || !strings.Contains(string(body), "site/documents/editables-test.html") {
+		t.Fatalf("editables template not listed = %d (%s)", code, body)
 	}
 
-	// Settings + all editables as working draft (the template rides
-	// along like the studio settings form does).
+	// Settings + editables as working draft, then publish.
 	code, body = requestJSON(http.MethodPut,
 		fmt.Sprintf("/admin/api/v1/documents/%d/settings", created.ID),
-		`{"template":"site/documents/demo.html","seo_title":"Demo","nav_name":"Demo"}`)
+		`{"template":"site/documents/editables-test.html","seo_title":"Editables-Test","nav_name":"Editables-Test"}`)
 	if code != http.StatusOK {
 		t.Fatalf("settings = %d (%s)", code, body)
 	}
-	editablesPayload, _ := json.Marshal(map[string]any{"editables": demoEditables()})
+	editablesPayload, _ := json.Marshal(map[string]any{"editables": exampleEditables()})
 	code, body = requestJSON(http.MethodPost,
 		fmt.Sprintf("/admin/api/v1/documents/%d/save", created.ID), string(editablesPayload))
 	if code != http.StatusOK {
@@ -208,51 +197,34 @@ func TestDemoTemplateEndToEnd(t *testing.T) {
 		t.Fatalf("publish = %d (%s)", code, body)
 	}
 
-	// --- public page: every editable and brick renders ---
+	// --- public page: the placed editables render ---
 	publicClient := &http.Client{}
-	publicResponse, err := publicClient.Get(base + "/demo")
+	publicResponse, err := publicClient.Get(base + "/editables-test")
 	if err != nil {
-		t.Fatalf("public demo: %v", err)
+		t.Fatalf("public example: %v", err)
 	}
 	defer func() { _ = publicResponse.Body.Close() }()
 	publicHTML, _ := io.ReadAll(publicResponse.Body)
 	html := string(publicHTML)
 	if publicResponse.StatusCode != http.StatusOK {
-		t.Fatalf("public demo = %d (%s)", publicResponse.StatusCode, html)
+		t.Fatalf("public example = %d (%s)", publicResponse.StatusCode, html)
 	}
-
 	for _, want := range []string{
-		"Tonka-Rösterei",
-		"Handgeröstet seit 1998",
-		"Die Tonka-Rösterei",
-		"Kleine Chargen, große Aromen",
-		`href="https://example.com/shop"`,
-		"Zum Shop",
-		"Wir rösten <b>langsam</b>",
-		"Sorten des Monats",
-		"Tonka-Bohne trifft <i>Ethiopien</i>",
-		"Abholung donnerstags",
-		"Öffnungszeiten",
-		"roast-section--dark",
+		"Editables-Test",
+		"Freitext aus dem Textarea-Editable.",
+		"Gestylter <b>Text</b>",
+		`href="https://example.com"`,
+		"Beispiel-Link",
 	} {
 		if !strings.Contains(html, want) {
-			t.Fatalf("public demo missing %q in %q", want, html)
+			t.Fatalf("public example missing %q in %q", want, html)
 		}
 	}
-	// The image editable renders with alt text and the teaser thumbnail;
-	// the gallery brick lists both images.
-	if !strings.Contains(html, `alt="Rösttrommel"`) || !strings.Contains(html, "/thumb/teaser/7") {
-		t.Fatalf("image editable missing: %q", html)
-	}
-	if !strings.Contains(html, "/thumb/thumb/7") || !strings.Contains(html, "/thumb/thumb/8") {
-		t.Fatalf("gallery missing: %q", html)
-	}
-	// Public pages carry no editmode markers and no select widget.
-	if strings.Contains(html, "data-tonkago-editable") || strings.Contains(html, "<select") {
-		t.Fatalf("editmode artifacts in public page: %q", html)
+	if strings.Contains(html, "data-tonkago-editable") {
+		t.Fatalf("editmode markers in public page: %q", html)
 	}
 
-	// --- editmode preview: markers for every editable ---
+	// --- editmode preview: markers for the placed editables + area ---
 	previewResponse, err := client.Get(fmt.Sprintf("%s/admin/api/v1/documents/%d/preview", base, created.ID))
 	if err != nil {
 		t.Fatalf("preview: %v", err)
@@ -264,17 +236,14 @@ func TestDemoTemplateEndToEnd(t *testing.T) {
 		t.Fatalf("preview = %d (%s)", previewResponse.StatusCode, preview)
 	}
 	for _, want := range []string{
-		`data-tonkago-editable="kicker"`,
-		`data-tonkago-editable="headline"`,
-		`data-tonkago-editable="intro"`,
-		`data-tonkago-editable="cta_link"`,
-		`data-tonkago-editable="hero_image"`,
-		`data-tonkago-editable="story"`,
-		`data-tonkago-editable="sidebar_note"`,
-		`data-tonkago-editable="card_style"`,
-		`data-area="main"`,
-		`data-area="sidebar"`,
-		`<option value="dark" selected>`,
+		`data-tonkago-editable="demo_title"`,
+		`data-tonkago-editable="demo_textarea"`,
+		`data-tonkago-editable="demo_wysiwyg"`,
+		`data-tonkago-editable="demo_select"`,
+		`data-tonkago-editable="demo_image"`,
+		`data-tonkago-editable="demo_link"`,
+		`data-area="testmain"`,
+		`<option value="zwei" selected>`,
 	} {
 		if !strings.Contains(preview, want) {
 			t.Fatalf("preview marker missing %q in %q", want, preview)
