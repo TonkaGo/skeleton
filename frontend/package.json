@@ -1,0 +1,13 @@
+{
+  "name": "tonkago-frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build:layout": "vite build"
+  },
+  "devDependencies": {
+    "sass": "^1.80.0",
+    "vite": "^7.0.0"
+  }
+}
