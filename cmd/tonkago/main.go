@@ -15,6 +15,7 @@ import (
 
 	"github.com/TonkaGo/skeleton/controllers"
 	"github.com/TonkaGo/skeleton/controllers/sitekit"
+	"github.com/TonkaGo/skeleton/helpers"
 
 	"github.com/tonkago/tonkago"
 )
@@ -55,20 +56,27 @@ func main() {
 
 	if err := tonkago.Run(os.Args[1:], os.Stdout,
 		tonkago.WithScheduler(scheduler),
-		// Template helpers: functions available in every template
-		// (pages, emails, bricks) as {{ name args… }}. Add your own
-		// here — closures may capture project services (like
-		// cronJobs captures the scheduler). Core helpers: dict,
-		// slice, upper, lower, trim, default, join, add, sub, inky;
-		// view methods live on .Doc (Path, URL, Website …).
-		tonkago.WithTemplateFuncs(template.FuncMap{
+		// Template helpers live in the helpers package (one file per
+		// helper area); service-backed ones (cronJobs) merge here.
+		// Core helpers: dict, slice, upper, lower, trim, default,
+		// join, add, sub, inky; view methods live on .Doc.
+		tonkago.WithTemplateFuncs(mergeTemplateFuncs(helpers.Funcs(), template.FuncMap{
 			"cronJobs": func() any { return scheduler.Status() },
-			// year is the example helper: {{ year }} in a footer.
-			"year": func() int { return time.Now().Year() },
-		}),
+		})),
 		tonkago.WithControllers(pageControllers),
 	); err != nil {
 		fmt.Fprintln(os.Stderr, "Error:", err)
 		os.Exit(1)
 	}
+}
+
+// mergeTemplateFuncs overlays helper maps (later maps win).
+func mergeTemplateFuncs(maps ...template.FuncMap) template.FuncMap {
+	merged := template.FuncMap{}
+	for _, m := range maps {
+		for name, fn := range m {
+			merged[name] = fn
+		}
+	}
+	return merged
 }
