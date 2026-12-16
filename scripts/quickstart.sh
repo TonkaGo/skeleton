@@ -57,9 +57,6 @@ clone_if_missing() {
 
 step "Checking out the sibling repositories"
 clone_if_missing tonkago https://github.com/TonkaGo/TonkaGoCore.git
-clone_if_missing TonkaGoShop https://github.com/TonkaGo/TonkaGoShop.git
-clone_if_missing TonkaGoNewsletter https://github.com/TonkaGo/TonkaGoNewsletter.git
-clone_if_missing TonkaGoAI https://github.com/TonkaGo/TonkaGoAI.git
 
 if [ ! -f "$ROOT_DIR/.dockerignore" ]; then
   run bash -c "printf '**/.git\n**/node_modules\n**/dist\nskeleton/var\n' > '$ROOT_DIR/.dockerignore'"

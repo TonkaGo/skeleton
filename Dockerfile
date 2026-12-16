@@ -18,9 +18,6 @@ WORKDIR /src
 ENV GOPRIVATE=github.com/TonkaGo/*
 COPY tonkago ./tonkago
 COPY skeleton ./skeleton
-COPY TonkaGoShop ./TonkaGoShop
-COPY TonkaGoNewsletter ./TonkaGoNewsletter
-COPY TonkaGoAI ./TonkaGoAI
 WORKDIR /src/skeleton
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
