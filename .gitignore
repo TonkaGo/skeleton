@@ -4,3 +4,8 @@ var/*
 public/*
 !public/.gitkeep
 cmd/tonkago/tonkago
+
+# DB-Dumps (scripts/quickstart.sh, backups)
+backups/
+*.dump
+*.sql.gz
