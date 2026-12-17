@@ -5,7 +5,9 @@ services:
     environment:
       POSTGRES_DB: tonkago
       POSTGRES_USER: tonkago
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tonkago}
+      # No default password: scripts/quickstart.sh writes a random one
+      # into .env (compose refuses to start without it).
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env (scripts/quickstart.sh generates it)}
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
@@ -26,7 +28,7 @@ services:
       # Same password var as the postgres service above: quickstart
       # generates POSTGRES_PASSWORD, so a hardcoded URL password
       # would never match a fresh install.
-      TONKAGO_DATABASE_URL: postgres://tonkago:${POSTGRES_PASSWORD:-tonkago}@postgres:5432/tonkago?sslmode=disable
+      TONKAGO_DATABASE_URL: postgres://tonkago:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/tonkago?sslmode=disable
       TONKAGO_BIND_ADDR: 0.0.0.0:8080
     ports:
       # Loopback by default: plain HTTP (quickstart sets
