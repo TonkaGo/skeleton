@@ -6,7 +6,7 @@
     <input type="hidden" name="_csrf" value="{{ .Form.Token }}">
     <label>
       E-Mail
-      <input type="email" name="email" value="{{ .Form.Values.Get "email" }}">
+      <input type="email" name="email" value="{{ with .Form.Values.Get "email" }}{{ . }}{{ else }}{{ .Controller.email }}{{ end }}">
       {{ with .Form.Errors.email }}<span class="form-error">{{ . }}</span>{{ end }}
     </label>
     <label>
