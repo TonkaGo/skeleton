@@ -59,7 +59,7 @@ step "Checking out the sibling repositories"
 clone_if_missing tonkago https://github.com/TonkaGo/TonkaGoCore.git
 
 if [ ! -f "$ROOT_DIR/.dockerignore" ]; then
-  run bash -c "printf '**/.git\n**/node_modules\n**/dist\nskeleton/var\n' > '$ROOT_DIR/.dockerignore'"
+  run bash -c "printf '**/.git\n**/node_modules\n**/dist\nskeleton/var\n**/backups\n' > '$ROOT_DIR/.dockerignore'"
   echo "  .dockerignore written (keeps the build context small)"
 fi
 
