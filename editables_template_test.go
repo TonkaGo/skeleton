@@ -163,7 +163,7 @@ func TestEditablesTemplateEndToEnd(t *testing.T) {
 	}
 
 	code, body = requestJSON(http.MethodPost, "/admin/api/v1/documents",
-		`{"site_id":1,"key":"editables-test","type":"document","template":"site/documents/editables-test.html","language":"de"}`)
+		`{"site_id":1,"parent_id":1,"key":"editables-test","type":"document","template":"site/documents/editables-test.html","language":"de"}`)
 	if code != http.StatusCreated {
 		t.Fatalf("create example page = %d (%s)", code, body)
 	}

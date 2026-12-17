@@ -1,8 +1,8 @@
 // Command tonkago bootstraps the TonkaGo core for this project: the
 // core ships serve/migrate/user/cache commands; this file is the only
 // project-owned binary entry. Page controllers register themselves —
-// the structs' action methods are the API (sitekit.Auto,
-// convention: one action renders one view, forms pair as <Action>Form).
+// the structs' action methods are the API (tonkago.WithActions,
+// convention: one action renders one view, forms pair as <Action>Submit).
 package main
 
 import (
@@ -14,7 +14,6 @@ import (
 	"time"
 
 	"github.com/TonkaGo/skeleton/controllers"
-	"github.com/TonkaGo/skeleton/controllers/sitekit"
 	"github.com/TonkaGo/skeleton/helpers"
 
 	"github.com/tonkago/tonkago"
@@ -29,7 +28,7 @@ import (
 // The skeleton intentionally ships no production controllers: grow
 // your own packages under controllers/<area>/ (site-scoped ones
 // under controllers/sites/<site-key>/) and add them to the
-// sitekit.Auto(...) call below — controllers/default.go is the
+// tonkago.WithActions(...) call below — controllers/default.go is the
 // example to grow from.
 func main() {
 	// Project cron scheduler: the heartbeat runs hourly on the core
@@ -48,12 +47,6 @@ func main() {
 		os.Exit(1)
 	}
 
-	pageControllers, err := sitekit.Auto(controllers.Default{}, controllers.Contact{})
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "Error:", err)
-		os.Exit(1)
-	}
-
 	if err := tonkago.Run(os.Args[1:], os.Stdout,
 		tonkago.WithScheduler(scheduler),
 		// Template helpers live in the helpers package (one file per
@@ -63,7 +56,9 @@ func main() {
 		tonkago.WithTemplateFuncs(mergeTemplateFuncs(helpers.Funcs(), template.FuncMap{
 			"cronJobs": func() any { return scheduler.Status() },
 		})),
-		tonkago.WithControllers(pageControllers),
+		// Page controllers: action methods are the registrations
+		// (key "<controller>.<action>", forms as <Action>Submit).
+		tonkago.WithActions(controllers.Default{}, controllers.Contact{}),
 	); err != nil {
 		fmt.Fprintln(os.Stderr, "Error:", err)
 		os.Exit(1)
