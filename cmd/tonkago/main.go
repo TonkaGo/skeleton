@@ -1,8 +1,8 @@
 // Command tonkago bootstraps the TonkaGo core for this project: the
 // core ships serve/migrate/user/cache commands; this file is the only
 // project-owned binary entry. Page controllers register themselves —
-// the structs' action methods are the API (sitekit.Auto, ReferenceCMS
-// style: one action renders one view, forms pair as <Action>Form).
+// the structs' action methods are the API (sitekit.Auto,
+// convention: one action renders one view, forms pair as <Action>Form).
 package main
 
 import (

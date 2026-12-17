@@ -1,12 +1,11 @@
-// Package sitekit brings the ReferenceCMS working style to TonkaGo page
+// Package sitekit brings an action-based working style to TonkaGo page
 // controllers: a controller is a struct with action methods, and
 // sitekit.Auto turns them into the core registrations. One action
 // usually renders one view — by convention site/documents/<action>.html —
-// and hands its values to the template as .Controller (like
-// render('default/home.html.twig', [...]) in ReferenceCMS).
+// and hands its values to the template as .Controller.
 //
 // A form lives in the same action family: the method <Action>Form
-// processes the POST of the action <Action> (ReferenceCMS style: one action
+// processes the POST of the action <Action> (one action
 // handles view AND form), and its result (field errors, redirect,
 // flash) is wired by the core.
 package sitekit
@@ -26,8 +25,7 @@ import (
 // action methods match the core signature directly).
 type Out = map[string]any
 
-// Frontend is the base of every controller (like ReferenceCMS's
-// FrontendController). It stays stateless: the per-request context
+// Frontend is the base of every controller . It stays stateless: the per-request context
 // (objects, mail, newsletter, query) arrives with every call, so one
 // controller value is safe for concurrent renders.
 type Frontend struct{}

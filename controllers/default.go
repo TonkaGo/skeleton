@@ -1,5 +1,5 @@
 // Package controllers holds the page controllers of the project —
-// ReferenceCMS style: one struct per area, one method per action, and the
+// one struct per area, one method per action, and the
 // view follows the action by convention (site/documents/<action>.html).
 // Values reach the template as .Controller; forms live in the paired
 // <Action>Form method and are wired by the core (errors redisplay,
@@ -41,7 +41,7 @@ func (Default) EditablesTest(ctx context.Context, r site.DocumentRequest) (sitek
 }
 
 // Contact shows the contact form (GET) and processes it (POST) — one
-// action family, like ReferenceCMS's ContactController.defaultAction: the
+// action family: the
 // paired ContactForm method validates, stores and confirms.
 type Contact struct{ sitekit.Frontend }
 
@@ -52,7 +52,7 @@ func (Contact) Contact(ctx context.Context, r site.DocumentRequest) (sitekit.Out
 }
 
 // ContactForm validates the submission and confirms with a flash.
-// For the full ReferenceCMS contact flow the host hands the form the
+// For a full contact flow the host hands the form the
 // services it needs: r.Objects (EnsureFolder/UniqueKey/Create for the
 // ContactForm object) and r.Email (Send with a studio email document).
 func (Contact) ContactForm(ctx context.Context, r site.DocumentFormRequest) (site.FormResult, error) {
