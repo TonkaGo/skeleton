@@ -1,100 +1,153 @@
-# TonkaGo project skeleton
+# TonkaGo Skeleton
 
-## Quickstart (fresh server)
+Startpunkt für ein neues Projekt mit
+[TonkaGo](https://github.com/TonkaGo/TonkaGoCore). Du kopierst das Skeleton
+einmal, danach gehört der Code dir: Templates, Controller, Konfiguration. Das CMS
+selbst bleibt eine Abhängigkeit, die du aktualisierst.
+
+## Installieren
+
+Voraussetzung: Docker mit Compose v2, Git und OpenSSL.
 
 ```bash
 git clone https://github.com/TonkaGo/skeleton.git
 cd skeleton
-bash scripts/quickstart.sh --dry-run   # preview the steps
-bash scripts/quickstart.sh            # clone siblings, write .env, build, start, create admin
+bash scripts/quickstart.sh --dry-run   # zeigt nur die Schritte
+bash scripts/quickstart.sh
 ```
 
-Requires Docker (with Compose v2). The script clones the sibling
-repositories (Core, Shop, Newsletter, AI) next to this checkout,
-generates secrets into `.env`, builds Studio + binary in Docker,
-starts Postgres + app on port 8080 and creates the first admin
-(`ADMIN_USER`/`ADMIN_PASSWORD` env vars override the defaults;
-generated passwords are printed once). Updates: pull the repos,
-then re-run the script (or `docker compose up -d --build`).
+Das Skript holt den Core in den Nachbarordner `../tonkago`, schreibt `.env` mit
+zufälligen Schlüsseln, baut das Image, startet alles und legt den Admin an. Das
+Passwort erscheint **einmal** in der Ausgabe.
 
+Studio: <http://localhost:8080/admin>
 
-Starting point for a TonkaGo project (Referenz-CMS style): the project owns
-its templates, bricks, configuration and data; the CMS core is a Go
-dependency (`github.com/tonkago/tonkago`).
+| Variable | Standard | Bedeutung |
+|---|---|---|
+| `ADMIN_USER` | `admin` | Name des ersten Benutzers |
+| `ADMIN_PASSWORD` | zufällig | eigenes Passwort vorgeben |
 
-**Role of this repository (binding):** the skeleton is a clean, one-time
-installation/structure template — it ships no demo data. It contains
-only the structure a first installation needs: the theme (layout,
-the `default.html` fallback and one example page template,
-`editables-test.html`, showing every editable), the thin binary
-entry in `cmd/tonkago/` and the installation/update scripts; a new
-project starts from it once and evolves separately afterwards,
-growing its own controller packages under `controllers/` (see
-`controllers/README.md`). After cloning, rename the Go module in
-`go.mod` to your project — everything in this repository
-(controllers, templates, helpers, config) then belongs to your
-project and can be adapted, extended or deleted freely; nothing is
-loaded from the upstream skeleton at runtime (the binary is built
-from your local copy). Shared reusable functionality belongs in bundles
-(TonkaGoShop, TonkaGoNewsletter, TonkaGoAI); they are not compiled in by
-default — wire them in `cmd/tonkago/main.go` with
-`tonkago.WithBundle(...)` when a project needs them. The core and the
-studio never ship project demos. Bricks are also not part of a first
-installation: they live in the separate TonkaGoBricks repository and are
-mounted via `TONKAGO_BRICKS_DIR` when a project uses them.
+Danach geht es weiter mit
+[Erste Schritte](https://github.com/TonkaGo/TonkaGoCore/blob/main/docs/getting-started.md).
 
-```
-cmd/tonkago/      thin binary entry (bootstraps tonkago.Run)
-templates/site/   the site theme (project-owned, core never overwrites it)
-templates/areas/  legacy brick mount (TONKAGO_BRICKS_DIR now points at
-                  the core's bricks/ submodule; bundle bricks ship in
-                  the binaries and can be overridden by same-key folders)
-config/           project config + config/local overrides
-public/           built assets (studio dist, site builds)
-var/              mutable data: storage/, cache/, editables/
-```
+## Was wo liegt
 
-## Local development
+| Pfad | Inhalt |
+|---|---|
+| `cmd/tonkago/main.go` | Einstieg: Controller, Template-Funktionen, Cron-Jobs, Bundles |
+| `controllers/` | Logik der Seiten, siehe [controllers/README.md](controllers/README.md) |
+| `helpers/` | eigene Template-Funktionen |
+| `templates/site/` | Layout und Seitenvorlagen, siehe [README](templates/site/README.md) |
+| `frontend/` | CSS und JavaScript mit Vite, siehe [README](frontend/README.md) |
+| `config/` | Konfiguration, zum Beispiel Workflows |
+| `scripts/` | Installation, Update, Frontend-Build |
+
+Beispiele zum Abschauen: `editables-test.html` zeigt jedes bearbeitbare Feld,
+`contact.html` mit `controllers/contact.go` ein Formular.
+
+## Anpassen
+
+**Modulnamen ändern.** Das Projekt heisst anfangs `github.com/TonkaGo/skeleton`:
 
 ```bash
-cp .env.example .env          # set TONKAGO_SESSION_SECRET (>= 64 chars)
+go mod edit -module github.com/meinefirma/website
+grep -rl 'github.com/TonkaGo/skeleton' --include='*.go' . \
+  | xargs sed -i 's#github.com/TonkaGo/skeleton#github.com/meinefirma/website#g'
+```
+
+**Seite mit Logik**, in `controllers/default.go` als Vorbild:
+
+```go
+type News struct{ site.Controller }
+
+func (News) List(c *site.Context) error {
+	return c.Render(site.Vars{"title": "News"})
+}
+```
+
+In `main.go` bei `tonkago.WithActions(…)` ergänzen: `controllers.News{}`. Die Seite
+verwendet das Template `templates/site/documents/list.html`, benannt nach der
+Methode, und zeigt den Wert mit `{{ .Controller.title }}`.
+
+**Bricks:** Das Image enthält die
+[Standard-Bricks](https://github.com/TonkaGo/TonkaGoBricks). Für eigene einen
+Ordner `bricks/` anlegen und im `Dockerfile` statt `tonkago/bricks` kopieren.
+
+**Bundles** wie KI, Newsletter, SEO oder Shop sind nicht eingebaut. Repo in den
+Nachbarordner klonen, dann:
+
+```go
+import newsletter "github.com/TonkaGo/TonkaGoNewsletter"
+
+tonkago.WithBundle(newsletter.Bundle()),
+```
+
+In `go.mod` das Modul mit einer `replace`-Zeile auf den Nachbarordner zeigen
+lassen und den Ordner im `Dockerfile` mitkopieren.
+
+## Entwickeln
+
+Templates live bearbeiten, ohne das Image neu zu bauen:
+
+```yaml
+# docker-compose.override.yml
+services:
+  tonkago:
+    volumes:
+      - ./templates:/app/templates
+```
+
+| Änderung | Danach |
+|---|---|
+| Templates | `docker compose restart tonkago` |
+| Go-Code | `docker compose up -d --build` |
+| CSS, JavaScript | `bash scripts/build-layout.sh`, dann `docker compose cp var/static/. tonkago:/data/static/` |
+| `.env` | `docker compose up -d` |
+
+Ganz ohne Docker, mit eigener PostgreSQL-Datenbank:
+
+```bash
+cp .env.example .env              # Datenbank und TONKAGO_SESSION_SECRET eintragen
+set -a; source .env; set +a
+export TONKAGO_USER_PASSWORD='…'  # mindestens 12 Zeichen, mit Sonderzeichen
 go run ./cmd/tonkago migrate
-TONKAGO_USER_PASSWORD=... go run ./cmd/tonkago user create admin admin@example.tld Admin --admin
+go run ./cmd/tonkago user create admin admin@example.com Admin --admin
 go run ./cmd/tonkago serve
 ```
 
-Working on the core at the same time? Uncomment the `replace` line in
-`go.mod` and point it at your local core checkout — every core edit
-takes effect immediately. Publishing a change: tag a new core version,
-then `go get github.com/tonkago/tonkago@latest` here.
+Tests: `go test ./...`
 
-## Updates (docker pull)
+## Aktualisieren
 
-Project images are published to GHCR by CI
-(`ghcr.io/tonkago/tonkago`, tags: `latest`, `sha-<commit>`,
-semver on `v*` tags). On the server, updates are just a pull +
-restart — migrations run automatically on startup:
+**Mit eigenem Code** (der Normalfall): neuen Stand des Cores holen und das Image
+neu bauen. Vorher die Datenbank sichern.
 
 ```bash
-# optional: back up first (see docs/deployment.md in the core repo)
-docker compose -f docker-compose.yml pull
-docker compose -f docker-compose.yml up -d
+(umask 077; docker compose exec -T postgres pg_dump -U tonkago -d tonkago | gzip > backup.sql.gz)
+git -C ../tonkago pull --recurse-submodules
+docker compose up -d --build
 ```
 
-Pin `TONKAGO_IMAGE_TAG=sha-xxxx` in `.env` for reproducible
-deploys. Local builds still work via `docker compose up -d --build`
-(parent build context, see `scripts/quickstart.sh`).
+Datenbank-Migrationen laufen beim Start von selbst.
 
-## Server update script
+**Mit fertigem Image:** `scripts/update.sh` sichert die Datenbank, holt
+`ghcr.io/tonkago/tonkago`, startet neu und räumt alte Images auf.
 
-On the installed server, updates run through `scripts/update.sh`:
-it writes a `pg_dump` backup (keeps the newest 10), pulls the new
-image, restarts the stack (migrations run automatically) and
-prunes dangling images. `bash scripts/update.sh --dry-run`
-previews the steps. Pulling from GHCR requires `docker login
-ghcr.io` with a token that can read the package
-(`read:packages`); the publish workflow checks out the private
-sibling repositories with the `GH_PAT` secret (Contents read).
+> Das fertige Image enthält das unveränderte Skeleton. Hast du eigene Templates
+> oder Go-Code, würde es deinen Stand ersetzen. Veröffentliche dann ein eigenes
+> Image und trage es in `docker-compose.yml` ein.
+
+Feste Version: `TONKAGO_IMAGE_TAG=sha-…` in `.env`.
+
+## Produktiv betreiben
+
+- HTTPS über einen Reverse Proxy, dann `TONKAGO_COOKIE_SECURE=true`. Der Server
+  lauscht absichtlich nur auf `127.0.0.1`.
+- SMTP-Zugang setzen, sonst verschickt das CMS keine E-Mails.
+- Datenbank **und** das Volume `tonkago-data` sichern.
+
+Alle Einstellungen:
+[Betriebshandbuch](https://github.com/TonkaGo/TonkaGoCore/blob/main/docs/deployment.md).
 
 ## Lizenz
 
