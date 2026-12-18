@@ -9,6 +9,7 @@ FROM oven/bun:1 AS studio-build
 WORKDIR /app/studio
 COPY tonkago/studio/package.json tonkago/studio/bun.lock ./
 COPY tonkago/openapi /app/openapi
+COPY tonkago/translations /app/translations
 RUN bun install --frozen-lockfile
 COPY tonkago/studio/ ./
 RUN bun run codegen && bun run build
