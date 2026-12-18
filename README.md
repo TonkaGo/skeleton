@@ -95,3 +95,7 @@ previews the steps. Pulling from GHCR requires `docker login
 ghcr.io` with a token that can read the package
 (`read:packages`); the publish workflow checks out the private
 sibling repositories with the `GH_PAT` secret (Contents read).
+
+## Lizenz
+
+**Apache License 2.0** – siehe [LICENSE](LICENSE). Der Name "TonkaGo" und die Logos sind Marken, siehe [TRADEMARK.md](TRADEMARK.md).
