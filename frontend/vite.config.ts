@@ -11,7 +11,7 @@ export default defineConfig({
     outDir: "dist",
     emptyOutDir: true,
     rollupOptions: {
-      input: ["demo-layout/main.js"],
+      input: ["default/main.js"],
     },
   },
 });

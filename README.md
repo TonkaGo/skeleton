@@ -45,14 +45,15 @@ Continue with
 |---|---|
 | `cmd/tonkago/main.go` | entry point: controllers, template functions, cron jobs, bundles |
 | `controllers/` | page logic, see [controllers/README.md](controllers/README.md) |
-| `helpers/` | your own template functions |
+| `helpers/` | optional directory for your own template functions |
 | `templates/site/` | layout and page templates, see [README](templates/site/README.md) |
 | `frontend/` | CSS and JavaScript with Vite, see [README](frontend/README.md) |
 | `config/` | your own configuration files, for example workflows (`TONKAGO_WORKFLOWS_FILE`) |
 | `scripts/` | installation, update, frontend build |
 
-Examples to learn from: `editables-test.html` shows every editable field,
-`contact.html` with `controllers/contact.go` shows a form.
+A new project starts with one layout and one default page. No sample
+controllers, customer data, cron jobs or bundles are registered. Keep
+the existing project files when upgrading an installed site.
 
 ## Adapt
 
@@ -61,11 +62,9 @@ Examples to learn from: `editables-test.html` shows every editable field,
 
 ```bash
 go mod edit -module github.com/mycompany/website
-grep -rl 'github.com/TonkaGo/skeleton' --include='*.go' . \
-  | xargs sed -i 's#github.com/TonkaGo/skeleton#github.com/mycompany/website#g'
 ```
 
-**A page with logic**, modeled on `controllers/default.go`:
+**A page with logic** can start in a new `controllers/news.go` file.
 
 ```go
 type News struct{ site.Controller }
