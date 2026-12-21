@@ -165,3 +165,12 @@ All settings:
 ## Bundle translations
 
 Run `tonkago translations install` after installing or updating bundles. This adds missing entries and keeps saved edits. In Studio, open **Translations**, select `studio`, then choose **Bundle · <name>**. Edit a cell, save and reload the affected view. The explicit `--overwrite` option resets existing catalog entries across bundles and Core. The quickstart and update scripts run this command automatically.
+
+## Server diagnostics
+
+The application container rotates its JSON logs at 10 MB per file and
+keeps up to three files. Restrict Docker access to trusted operators.
+Use constant messages with the Core `slog` handler and keep credentials,
+form content and AI prompts out of messages, progress updates and job names.
+Server startup failures print the error type. CLI commands retain their
+interactive diagnostics.
