@@ -103,6 +103,9 @@ for _ in $(seq 1 30); do
 done
 curl -fsS "http://127.0.0.1:$PORT/healthz" >/dev/null || { echo "ERROR: application did not become healthy; see docker compose logs" >&2; exit 1; }
 
+step "Installing missing translations"
+run docker compose -f "$COMPOSE_FILE" exec -T tonkago /app/tonkago translations install
+
 step "Creating the first admin user"
 GENERATED_PASSWORD=""
 if [ -z "${ADMIN_PASSWORD:-}" ]; then
