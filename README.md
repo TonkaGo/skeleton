@@ -1,61 +1,71 @@
 # TonkaGo Skeleton
 
-Startpunkt für ein neues Projekt mit
-[TonkaGo](https://github.com/TonkaGo/TonkaGoCore). Du kopierst das Skeleton
-einmal, danach gehört der Code dir: Templates, Controller, Konfiguration. Das CMS
-selbst bleibt eine Abhängigkeit, die du aktualisierst.
+The starting point for a new project with
+[TonkaGo](https://github.com/TonkaGo/TonkaGoCore). You copy the skeleton once,
+then the code is yours: templates, controllers, configuration. The CMS itself
+stays a dependency that you update.
 
-## Installieren
+## Install
 
-Voraussetzung: Docker mit Compose v2, Git und OpenSSL.
+You need Docker with Compose v2, Git and OpenSSL.
 
 ```bash
 git clone https://github.com/TonkaGo/skeleton.git
 cd skeleton
-bash scripts/quickstart.sh --dry-run   # zeigt nur die Schritte
+bash scripts/quickstart.sh --dry-run   # only shows the steps
 bash scripts/quickstart.sh
 ```
 
-Das Skript holt den Core in den Nachbarordner `../tonkago`, schreibt `.env` mit
-zufälligen Schlüsseln, baut das Image, startet alles und legt den Admin an. Das
-Passwort erscheint **einmal** in der Ausgabe.
+The script fetches the core into the sibling folder `../tonkago`, writes `.env`
+with random keys, builds the image, starts everything and creates the admin. The
+password appears **once** in the output.
 
 Studio: <http://localhost:8080/admin>
 
-| Variable | Standard | Bedeutung |
+| Variable | Default | Meaning |
 |---|---|---|
-| `ADMIN_USER` | `admin` | Name des ersten Benutzers |
-| `ADMIN_PASSWORD` | zufällig | eigenes Passwort vorgeben |
+| `ADMIN_USER` | `admin` | name of the first user |
+| `ADMIN_PASSWORD` | random | set your own password |
 
-Danach geht es weiter mit
-[Erste Schritte](https://github.com/TonkaGo/TonkaGoCore/blob/main/docs/getting-started.md).
-
-## Was wo liegt
-
-| Pfad | Inhalt |
-|---|---|
-| `cmd/tonkago/main.go` | Einstieg: Controller, Template-Funktionen, Cron-Jobs, Bundles |
-| `controllers/` | Logik der Seiten, siehe [controllers/README.md](controllers/README.md) |
-| `helpers/` | eigene Template-Funktionen |
-| `templates/site/` | Layout und Seitenvorlagen, siehe [README](templates/site/README.md) |
-| `frontend/` | CSS und JavaScript mit Vite, siehe [README](frontend/README.md) |
-| `config/` | Konfiguration, zum Beispiel Workflows |
-| `scripts/` | Installation, Update, Frontend-Build |
-
-Beispiele zum Abschauen: `editables-test.html` zeigt jedes bearbeitbare Feld,
-`contact.html` mit `controllers/contact.go` ein Formular.
-
-## Anpassen
-
-**Modulnamen ändern.** Das Projekt heisst anfangs `github.com/TonkaGo/skeleton`:
+If the script reports `user create failed`, create the admin yourself. The
+password needs at least 12 characters, including a special character:
 
 ```bash
-go mod edit -module github.com/meinefirma/website
-grep -rl 'github.com/TonkaGo/skeleton' --include='*.go' . \
-  | xargs sed -i 's#github.com/TonkaGo/skeleton#github.com/meinefirma/website#g'
+export TONKAGO_USER_PASSWORD='…'
+docker compose exec -e TONKAGO_USER_PASSWORD tonkago \
+  /app/tonkago user create admin admin@example.com Admin --admin
 ```
 
-**Seite mit Logik**, in `controllers/default.go` als Vorbild:
+Continue with
+[Getting started](https://github.com/TonkaGo/TonkaGoCore/blob/main/docs/getting-started.md).
+
+## What is where
+
+| Path | Content |
+|---|---|
+| `cmd/tonkago/main.go` | entry point: controllers, template functions, cron jobs, bundles |
+| `controllers/` | page logic, see [controllers/README.md](controllers/README.md) |
+| `helpers/` | your own template functions |
+| `templates/site/` | layout and page templates, see [README](templates/site/README.md) |
+| `frontend/` | CSS and JavaScript with Vite, see [README](frontend/README.md) |
+| `config/` | your own configuration files, for example workflows (`TONKAGO_WORKFLOWS_FILE`) |
+| `scripts/` | installation, update, frontend build |
+
+Examples to learn from: `editables-test.html` shows every editable field,
+`contact.html` with `controllers/contact.go` shows a form.
+
+## Adapt
+
+**Change the module name.** At first, the project is called
+`github.com/TonkaGo/skeleton`:
+
+```bash
+go mod edit -module github.com/mycompany/website
+grep -rl 'github.com/TonkaGo/skeleton' --include='*.go' . \
+  | xargs sed -i 's#github.com/TonkaGo/skeleton#github.com/mycompany/website#g'
+```
+
+**A page with logic**, modeled on `controllers/default.go`:
 
 ```go
 type News struct{ site.Controller }
@@ -65,16 +75,16 @@ func (News) List(c *site.Context) error {
 }
 ```
 
-In `main.go` bei `tonkago.WithActions(…)` ergänzen: `controllers.News{}`. Die Seite
-verwendet das Template `templates/site/documents/list.html`, benannt nach der
-Methode, und zeigt den Wert mit `{{ .Controller.title }}`.
+Add `controllers.News{}` to `tonkago.WithActions(…)` in `main.go`. The page uses
+the template `templates/site/documents/list.html`, named after the method, and
+shows the value with `{{ .Controller.title }}`.
 
-**Bricks:** Das Image enthält die
-[Standard-Bricks](https://github.com/TonkaGo/TonkaGoBricks). Für eigene einen
-Ordner `bricks/` anlegen und im `Dockerfile` statt `tonkago/bricks` kopieren.
+**Bricks:** The image contains the
+[standard bricks](https://github.com/TonkaGo/TonkaGoBricks). For your own, create
+a folder `bricks/` and copy it in the `Dockerfile` instead of `tonkago/bricks`.
 
-**Bundles** wie KI, Newsletter, SEO oder Shop sind nicht eingebaut. Repo in den
-Nachbarordner klonen, dann:
+**Bundles** such as AI, Newsletter, SEO or Shop are not built in. Clone the
+repository into the sibling folder, then:
 
 ```go
 import newsletter "github.com/TonkaGo/TonkaGoNewsletter"
@@ -82,12 +92,12 @@ import newsletter "github.com/TonkaGo/TonkaGoNewsletter"
 tonkago.WithBundle(newsletter.Bundle()),
 ```
 
-In `go.mod` das Modul mit einer `replace`-Zeile auf den Nachbarordner zeigen
-lassen und den Ordner im `Dockerfile` mitkopieren.
+In `go.mod`, point the module to the sibling folder with a `replace` line, and
+copy the folder in the `Dockerfile` as well.
 
-## Entwickeln
+## Develop
 
-Templates live bearbeiten, ohne das Image neu zu bauen:
+Edit templates live, without rebuilding the image:
 
 ```yaml
 # docker-compose.override.yml
@@ -97,19 +107,19 @@ services:
       - ./templates:/app/templates
 ```
 
-| Änderung | Danach |
+| Change | Afterwards |
 |---|---|
 | Templates | `docker compose restart tonkago` |
-| Go-Code | `docker compose up -d --build` |
-| CSS, JavaScript | `bash scripts/build-layout.sh`, dann `docker compose cp var/static/. tonkago:/data/static/` |
+| Go code | `docker compose up -d --build` |
+| CSS, JavaScript | `bash scripts/build-layout.sh`, then `docker compose cp var/static/. tonkago:/data/static/` |
 | `.env` | `docker compose up -d` |
 
-Ganz ohne Docker, mit eigener PostgreSQL-Datenbank:
+Without Docker, with your own PostgreSQL database:
 
 ```bash
-cp .env.example .env              # Datenbank und TONKAGO_SESSION_SECRET eintragen
+cp .env.example .env              # set the database and TONKAGO_SESSION_SECRET
 set -a; source .env; set +a
-export TONKAGO_USER_PASSWORD='…'  # mindestens 12 Zeichen, mit Sonderzeichen
+export TONKAGO_USER_PASSWORD='…'  # at least 12 characters, with a special character
 go run ./cmd/tonkago migrate
 go run ./cmd/tonkago user create admin admin@example.com Admin --admin
 go run ./cmd/tonkago serve
@@ -117,10 +127,10 @@ go run ./cmd/tonkago serve
 
 Tests: `go test ./...`
 
-## Aktualisieren
+## Update
 
-**Mit eigenem Code** (der Normalfall): neuen Stand des Cores holen und das Image
-neu bauen. Vorher die Datenbank sichern.
+**With your own code** (the normal case): fetch the new state of the core and
+rebuild the image. Back up the database first.
 
 ```bash
 (umask 077; docker compose exec -T postgres pg_dump -U tonkago -d tonkago | gzip > backup.sql.gz)
@@ -128,27 +138,27 @@ git -C ../tonkago pull --recurse-submodules
 docker compose up -d --build
 ```
 
-Datenbank-Migrationen laufen beim Start von selbst.
+Database migrations run on their own at startup.
 
-**Mit fertigem Image:** `scripts/update.sh` sichert die Datenbank, holt
-`ghcr.io/tonkago/tonkago`, startet neu und räumt alte Images auf.
+**With the ready-made image:** `scripts/update.sh` backs up the database, fetches
+`ghcr.io/tonkago/tonkago`, restarts and cleans up old images.
 
-> Das fertige Image enthält das unveränderte Skeleton. Hast du eigene Templates
-> oder Go-Code, würde es deinen Stand ersetzen. Veröffentliche dann ein eigenes
-> Image und trage es in `docker-compose.yml` ein.
+> The ready-made image contains the unchanged skeleton. If you have your own
+> templates or Go code, it would replace your state. In that case, publish your
+> own image and enter it in `docker-compose.yml`.
 
-Feste Version: `TONKAGO_IMAGE_TAG=sha-…` in `.env`.
+Fixed version: `TONKAGO_IMAGE_TAG=sha-…` in `.env`.
 
-## Produktiv betreiben
+## Run in production
 
-- HTTPS über einen Reverse Proxy, dann `TONKAGO_COOKIE_SECURE=true`. Der Server
-  lauscht absichtlich nur auf `127.0.0.1`.
-- SMTP-Zugang setzen, sonst verschickt das CMS keine E-Mails.
-- Datenbank **und** das Volume `tonkago-data` sichern.
+- HTTPS through a reverse proxy, then `TONKAGO_COOKIE_SECURE=true`. By design, the
+  server only listens on `127.0.0.1`.
+- Set the SMTP access, otherwise the CMS does not send e-mails.
+- Back up the database **and** the volume `tonkago-data`.
 
-Alle Einstellungen:
-[Betriebshandbuch](https://github.com/TonkaGo/TonkaGoCore/blob/main/docs/deployment.md).
+All settings:
+[operations guide](https://github.com/TonkaGo/TonkaGoCore/blob/main/docs/deployment.md).
 
-## Lizenz
+## License
 
-**Apache License 2.0** – siehe [LICENSE](LICENSE). Der Name "TonkaGo" und die Logos sind Marken, siehe [TRADEMARK.md](TRADEMARK.md).
+**Apache License 2.0**, see [LICENSE](LICENSE). The name "TonkaGo" and the logos are trademarks, see [TRADEMARK.md](TRADEMARK.md).

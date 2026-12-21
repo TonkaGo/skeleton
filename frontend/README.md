@@ -1,38 +1,41 @@
-# Frontend-Layouts (Vite)
+# Frontend layouts (Vite)
 
-Jede Site kann ihr eigenes Frontend-Layout haben. Ein Layout ist ein
-Ordner unter `frontend/` mit dem Build-Einstieg `main.js` (zieht SASS und
-JS nach), z. B.:
+Every site can have its own frontend layout. A layout is a folder under
+`frontend/` with the build entry `main.js` (which pulls in the SASS and JS), for
+example:
 
 ```
 frontend/
   vite.config.ts
   demo-layout/
-    main.js            ← Entry: importiert Sass + Site-Script
-    sass/site.scss     ← Styles (SCSS)
-    icons/logo.svg     ← statische Icons (per CSS url() eingebunden)
+    main.js            ← entry: imports SASS and the site script
+    sass/site.scss     ← styles (SCSS)
+    icons/logo.svg     ← static icons (included with CSS url())
 ```
 
-Der Ordnername muss dem **Site-Key** entsprechen; der Fallback ist
-`default` (die Standard-Site). Vite erzeugt Content-Hashes und eine
-`manifest.json`; der Core liest sie und stellt die Dateien unter
-`/static/` bereit.
+The folder name must match the **site key**; the fallback is `default` (the
+standard site). Vite creates content hashes and a `manifest.json`. The core reads
+the manifest and serves the files under `/static/`.
 
-## Bauen und installieren
+`demo-layout/` is only an example. For the standard site, rename it to `default/`
+and change the entry in `vite.config.ts` to `default/main.js`; otherwise the core
+does not find it.
+
+## Build and install
 
 ```bash
-bash scripts/build-layout.sh                       # lokal: var/static
-TONKAGO_STATIC_DIR=/pfad/zum/static bash scripts/build-layout.sh
+bash scripts/build-layout.sh                       # local: var/static
+TONKAGO_STATIC_DIR=/path/to/static bash scripts/build-layout.sh
 ```
 
-Beim Einsatz im Docker-Volume (`/data/static`):
+When the files live in the Docker volume (`/data/static`):
 
 ```bash
-TONKAGO_STATIC_DIR=$PWD/var/static bash scripts/build-layout.sh
-docker cp var/static/. tonkago-tonkago-1:/data/static/
+bash scripts/build-layout.sh
+docker compose cp var/static/. tonkago:/data/static/
 ```
 
-## Einbinden im Layout-Template
+## Include in the layout template
 
 ```html
 <head>
@@ -45,10 +48,10 @@ docker cp var/static/. tonkago-tonkago-1:/data/static/
 </body>
 ```
 
-Ohne Build (leerer Manifest) bleibt die Ausgabe leer, die Seite läuft
-weiter — Styles können also schrittweise umgestellt werden.
+Without a build (empty manifest), the output contains no files of the layout and
+the page keeps working, so you can move styles over step by step.
 
-## Neues Layout
+## New layout
 
-Ordner neben `demo-layout/` anlegen (Name = Site-Key), in
-`vite.config.ts` unter `rollupOptions.input` ergänzen und bauen.
+Create a folder next to `demo-layout/` (name = site key), add its `main.js` to
+`rollupOptions.input` in `vite.config.ts` and build.

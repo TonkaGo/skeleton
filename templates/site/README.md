@@ -1,7 +1,9 @@
-# Site-Templates (SSR)
+# Site templates (SSR)
 
-Die Seitentemplates liegen unter `pages/`, das gemeinsame Seitenlayout in
-`layout.html`. E-Mail-Templates liegen getrennt unter `emails/`; sie sind
-vollständige HTML-Dokumente und können Editables wie `.Doc.Editable.Input` und
-`.Doc.Editable.Wysiwyg` enthalten.
-Änderungen an Template-Dateien werden beim Neustart des Core geladen.
+The page templates are in `documents/`, the shared page layout is in
+`layout.html`. E-mail templates have their own folder `emails/`, which you create
+when you need it. They are complete HTML documents and can contain editables such
+as `.Doc.Editable.Input` and `.Doc.Editable.Wysiwyg`.
+
+Changes to template files take effect after a restart of the server or after
+**Clear cache** in the studio.
