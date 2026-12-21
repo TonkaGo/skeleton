@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ .Subject }}</title>
+<style>
+body { background: #edf3f2; }
+.masthead { background: #093e41; color: white; padding: 24px; font-size: 20px; font-weight: bold; }
+.issue { color: #08675e; font-size: 12px; letter-spacing: 2px; font-weight: bold; }
+h1 { color: #103c40; font-size: 32px; line-height: 1.2; }
+.note { background: #e2f5ed; padding: 16px; color: #134b48; }
+</style>
+</head>
+<body>
+<div class="preheader" style="display:none!important;max-height:0;overflow:hidden;mso-hide:all">{{ .Subject }}</div>
+<container>
+  <div class="masthead">{{ .SiteName }}</div>
+  <spacer height="24"></spacer>
+  <row><column lg="12">
+    <p class="issue">FIELD NOTES</p>
+    <h1>{{ .Doc.Editable.Input "headline" (dict "placeholder" "Headline") }}</h1>
+    {{ .Doc.Editable.Wysiwyg "content" (dict "placeholder" "Your story") }}
+  </column></row>
+  <row>
+    <column lg="7" sm="12"><h2>From the team</h2>{{ .Doc.Editable.Input "update" (dict "placeholder" "Team update") }}</column>
+    <column lg="5" sm="12"><div class="note">{{ .Doc.Editable.Input "tip" (dict "placeholder" "Quick tip") }}</div></column>
+  </row>
+  <row><column lg="12">
+    <button href="https://example.org/">Explore the project</button>
+    {{ with .Data.UnsubscribeURL }}<a href="{{ . }}">Unsubscribe</a>{{ end }}
+  </column></row>
+</container>
+</body></html>
