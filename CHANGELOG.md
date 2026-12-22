@@ -53,3 +53,7 @@ Uses TonkaGoCore v0.2.0-beta.14 with the matching Studio version: licences with 
 ## v0.2.0-beta.13
 
 Uses TonkaGoCore v0.2.0-beta.15. The bundle [TonkaGoPIM](https://github.com/TonkaGo/TonkaGoPIM) for imports needs this version.
+
+## v0.2.0-beta.14
+
+Uses TonkaGoCore v0.2.0-beta.16 with the matching Studio version: time-limited links for pages and files. Run the migrations, Core adds one table.
