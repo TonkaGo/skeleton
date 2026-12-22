@@ -13,3 +13,7 @@ Versioned Core migrations and a maintenance script with exclusive locking, priva
 - Uses TonkaGoCore v0.2.0-beta.5 with the matching Studio and Bricks versions.
 - Vite builds separate entries for the layout, editables and Dispatch emails. The image installs the built files on start.
 - CI actions use fixed versions.
+
+## v0.2.0-beta.4
+
+Uses TonkaGoCore v0.2.0-beta.6 with the matching Studio version. Server messages follow the profile language, folder tiles and lists share one toolbar.
