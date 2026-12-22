@@ -25,3 +25,7 @@ Uses TonkaGoCore v0.2.0-beta.7 with the matching Studio version. The global asse
 ## v0.2.0-beta.6
 
 Uses TonkaGoCore v0.2.0-beta.8 with the matching Studio version: error log, colour styles with company colours in `config/studio.yaml` and fixed saved tabs. Run the migrations.
+
+## v0.2.0-beta.7
+
+Uses TonkaGoCore v0.2.0-beta.10 with the matching Studio version. Users can add a profile picture and sign in with named passkeys. Run the migrations when you update.
