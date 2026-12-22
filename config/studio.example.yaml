@@ -1,0 +1,11 @@
+# Colours of the Studio. Copy to studio.yaml and restart. See
+# "Studio colour styles" in docs/deployment.md of TonkaGoCore.
+studio:
+  default: acme
+  # hide_builtin: true   # offer only the styles below
+  styles:
+    - key: acme
+      name: Acme
+      accent: "#0a7d5a"
+      # neutral: "#5f6b66"
+      # dark: { bg: "#101815" }
