@@ -17,3 +17,7 @@ Versioned Core migrations and a maintenance script with exclusive locking, priva
 ## v0.2.0-beta.4
 
 Uses TonkaGoCore v0.2.0-beta.6 with the matching Studio version. Server messages follow the profile language, folder tiles and lists share one toolbar.
+
+## v0.2.0-beta.5
+
+Uses TonkaGoCore v0.2.0-beta.7 with the matching Studio version. The global asset grid offers tiles, failed theme changes restore all files.
