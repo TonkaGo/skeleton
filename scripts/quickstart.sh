@@ -68,6 +68,7 @@ POSTGRES_PASSWORD=$POSTGRES_PASSWORD
 TONKAGO_PORT=$PORT
 # Set to true when serving behind HTTPS:
 TONKAGO_COOKIE_SECURE=false
+TONKAGO_PUBLIC_SCHEME=http
 EOF
   echo "  .env written (generated secrets)"
 fi
@@ -117,4 +118,4 @@ step "Done"
 echo "  Studio:  http://localhost:$PORT/admin/  (user: $ADMIN_USER)"
 echo "  Health:  http://localhost:$PORT/healthz"
 echo "  Logs:    docker compose -f $COMPOSE_FILE logs -f tonkago"
-echo "  Next: behind HTTPS set TONKAGO_COOKIE_SECURE=true in $SKELETON_DIR/.env and restart."
+echo "  Next: behind HTTPS set TONKAGO_COOKIE_SECURE=true and TONKAGO_PUBLIC_SCHEME=https in $SKELETON_DIR/.env and restart."
