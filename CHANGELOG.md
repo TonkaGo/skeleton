@@ -37,3 +37,7 @@ The button and unsubscribe link of the example email line up with the text.
 ## v0.2.0-beta.9
 
 Uses TonkaGoCore v0.2.0-beta.11 with the matching Studio version. Administrators choose the default colour style in the system settings or with `TONKAGO_STUDIO_STYLE`.
+
+## v0.2.0-beta.10
+
+Uses TonkaGoCore v0.2.0-beta.12 with the matching Studio version: filters that each user can save, and editing several objects or assets together. Run the migrations, Core adds one table.
