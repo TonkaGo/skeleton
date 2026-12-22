@@ -69,3 +69,7 @@ Uses Core v0.2.0-beta.18.
 ## v0.2.0-beta.17
 
 Uses Core v0.2.0-beta.19.
+
+## v0.2.0-beta.18
+
+Uses Core v0.2.0-beta.20.
