@@ -35,7 +35,7 @@ Core is a versioned Go dependency. No sibling repository is required.
 | `controllers/` | page logic, see [controllers/README.md](controllers/README.md) |
 | `helpers/` | optional directory for your own template functions |
 | `templates/site/` | layout and page templates, see [README](templates/site/README.md) |
-| `frontend/` | CSS and JavaScript with Vite, see [README](frontend/README.md) |
+| `frontend/` | Separate SCSS for templates, editables and emails with Vite, see [README](frontend/README.md) |
 | `config/` | your own configuration files, for example workflows (`TONKAGO_WORKFLOWS_FILE`) |
 | `scripts/` | installation, update, frontend build |
 

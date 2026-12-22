@@ -4,6 +4,13 @@ WORKDIR /app/studio
 ADD https://github.com/TonkaGo/TonkaGoStudio.git#dd5daf40256e35ed1e0f9f7a0a16c3c860bf592a ./
 RUN bun install --frozen-lockfile && bun run build
 
+FROM oven/bun:1 AS frontend-build
+WORKDIR /app/frontend
+COPY frontend/package.json frontend/bun.lock ./
+RUN bun install --frozen-lockfile
+COPY frontend/ ./
+RUN bun run --bun build:layout
+
 FROM golang:1.27.5-bookworm AS builder
 WORKDIR /src
 COPY go.mod go.sum ./
@@ -25,6 +32,8 @@ RUN apt-get update \
 WORKDIR /app
 COPY --from=builder /out/tonkago /app/tonkago
 COPY --from=studio-build /app/studio/dist /app/admin-dist
+COPY --from=frontend-build /app/frontend/dist /app/frontend-dist
+COPY scripts/install-layout.sh scripts/entrypoint.sh /app/
 COPY templates ./templates
 COPY config ./config
 ADD https://github.com/TonkaGo/TonkaGoBricks.git#2401bb0e07dc45c2adf092039e6976f898b6ce8c ./bricks
@@ -44,5 +53,5 @@ USER tonkago
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
     CMD curl -fsS http://127.0.0.1:8080/healthz || exit 1
 
-ENTRYPOINT ["/app/tonkago"]
+ENTRYPOINT ["/bin/sh", "/app/entrypoint.sh"]
 CMD ["serve"]

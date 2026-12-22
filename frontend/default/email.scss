@@ -1,0 +1,46 @@
+body {
+  background: #edf3f2;
+}
+.masthead {
+  background: #093e41;
+  color: white;
+  padding: 24px;
+  font-size: 20px;
+  font-weight: bold;
+}
+.issue {
+  color: #08675e;
+  font-size: 12px;
+  letter-spacing: 2px;
+  font-weight: bold;
+}
+h1 {
+  color: #103c40;
+  font-size: 32px;
+  line-height: 1.2;
+}
+.note {
+  background: #e2f5ed;
+  padding: 16px;
+  color: #134b48;
+}
+.copy,
+.note,
+.footer {
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.copy {
+  padding: 0 20px 16px;
+}
+.note {
+  margin: 0 20px 16px;
+}
+
+.preheader {
+  display: none !important;
+  max-height: 0;
+  overflow: hidden;
+  mso-hide: all;
+}

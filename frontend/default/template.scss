@@ -1,0 +1,38 @@
+$ink: #30241b;
+$paper: #fcf9f1;
+$accent: #ffca34;
+
+body {
+  margin: 0;
+  background: $paper;
+  color: $ink;
+  font:
+    1.0625rem/1.65 system-ui,
+    sans-serif;
+}
+
+main {
+  width: min(92%, 72rem);
+  margin: clamp(2rem, 6vw, 6rem) auto;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: #986118;
+  text-underline-offset: 0.2em;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+::selection {
+  background: $accent;
+  color: $ink;
+}

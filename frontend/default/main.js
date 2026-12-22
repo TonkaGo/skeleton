@@ -1,1 +1,3 @@
-// Add project scripts and stylesheet imports here.
+import "./template.scss";
+
+// Add website JavaScript here.

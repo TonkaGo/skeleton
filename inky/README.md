@@ -2,7 +2,7 @@
 
 Create an email in Studio, select **Foundation Inky - Dispatch**, save and edit the headline, story, team update and tip. Set the subject for the title and hidden preview text. The unsubscribe link appears when the sending application supplies Data.UnsubscribeURL. Replace the example.org button URL before real delivery.
 
-The checked-in file under templates/site/emails works without any extra software. Edit inky/dispatch.html and run ./inky/build.sh from the project root with [Foundation Inky v2.0.0-beta.11](https://github.com/foundation/inky/releases/tag/v2.0.0-beta.11) on PATH or set INKY_BIN to its absolute path. Reload templates in Studio or restart. Commit both source and output. Do not edit generated HTML directly.
+The checked-in file under templates/site/emails works without any extra software. Edit `inky/dispatch.html` and `frontend/default/email.scss` (see [frontend build](../frontend/README.md)) and run ./inky/build.sh from the project root with [Foundation Inky v2.0.0-beta.11](https://github.com/foundation/inky/releases/tag/v2.0.0-beta.11) on PATH or set INKY_BIN to its absolute path. Reload templates in Studio or restart. Commit both source and output. Do not edit generated HTML directly.
 
 The build inlines CSS and creates responsive columns and static Outlook fallbacks. Keep the button label and URL static for VML. Inky may warn about rounded corners in Outlook. Test your target mail clients before sending a campaign.
 

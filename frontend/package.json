@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build:layout": "vite build"
+    "build:layout": "vite build",
+    "build:email": "vite build && node build-email.mjs"
   },
   "devDependencies": {
     "sass": "^1.80.0",

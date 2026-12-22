@@ -4,7 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ if .Document.Title }}{{ .Document.Title }}{{ else }}{{ .SiteName }}{{ end }}</title>
+  {{ .Doc.SeoHead }}
   {{ .Doc.LayoutStyles "main" }}
+  {{ if .Doc.Editmode }}
+    {{ .Doc.LayoutStyles "editables" "no-brick-css" }}
+  {{ end }}
 </head>
 <body>
   <main>{{ block "content" . }}{{ end }}</main>

@@ -1,0 +1,4 @@
+// This stylesheet is requested only in the Studio editing iframe.
+main [data-tonkago-editable] {
+  scroll-margin-block: 5rem;
+}
