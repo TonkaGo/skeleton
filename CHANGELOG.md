@@ -7,3 +7,9 @@ Update Core and installed bundles together and test with `GOWORK=off`.
 ## v0.2.0-beta.2
 
 Versioned Core migrations and a maintenance script with exclusive locking, private data backup and readiness checks.
+
+## v0.2.0-beta.3
+
+- Uses TonkaGoCore v0.2.0-beta.5 with the matching Studio and Bricks versions.
+- Vite builds separate entries for the layout, editables and Dispatch emails. The image installs the built files on start.
+- CI actions use fixed versions.
