@@ -40,7 +40,7 @@ docker cp "$app:/data/." - >"$backup/files.tar"
 tar -tf "$backup/files.tar" >/dev/null
 (cd "$backup" && sha256sum database.dump files.tar >SHA256SUMS)
 phase=migration
-docker compose run --rm --no-deps -T tonkago migrate up
+bash scripts/database.sh
 docker compose run --rm --no-deps -T tonkago translations install
 docker compose up -d --no-deps tonkago
 ready() {

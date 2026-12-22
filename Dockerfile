@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 FROM oven/bun:1 AS studio-build
 WORKDIR /app/studio
-ADD https://github.com/TonkaGo/TonkaGoStudio.git#9a4f38a6a0c26b3f83faa6ab43386dec3ffc890e ./
+ADD https://github.com/TonkaGo/TonkaGoStudio.git#e99c339f467913fa93063d53cc976de8e2f75583 ./
 RUN bun install --frozen-lockfile && bun run build
 
 FROM golang:1.27.5-bookworm AS builder
@@ -27,7 +27,7 @@ COPY --from=builder /out/tonkago /app/tonkago
 COPY --from=studio-build /app/studio/dist /app/admin-dist
 COPY templates ./templates
 COPY config ./config
-ADD https://github.com/TonkaGo/TonkaGoBricks.git#746c6b91a5ed1f11d6f4e86522f769f17dc0756f ./bricks
+ADD https://github.com/TonkaGo/TonkaGoBricks.git#2401bb0e07dc45c2adf092039e6976f898b6ce8c ./bricks
 
 ENV TONKAGO_BIND_ADDR=0.0.0.0:8080 \
     TONKAGO_DATA_DIR=/data \

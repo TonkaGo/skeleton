@@ -95,3 +95,22 @@ offline, inspect logs, verify `sha256sum -c SHA256SUMS` inside the backup,
 and restore the matching database, files and previous release together
 in isolation before switching back. Do not rerun non-idempotent external
 operations. Rotate backups according to your storage policy.
+
+## Database roles
+
+Run `bash scripts/quickstart.sh` for a fresh installation and
+`bash scripts/update.sh` for an existing one. Keep the generated `.env`
+private and back it up separately. The server uses `tg_runtime` and
+automatic migrations are disabled. The maintenance CLI uses the PostgreSQL
+owner connection for Core upgrades only. Starting Compose alone on a fresh
+database skips role creation and migrations.
+
+The update script saves a database dump and files before migration.
+A database dump does not include cluster login roles. When restoring to a
+new cluster, recreate the matching roles and restore the matching private
+configuration. Keep the pre-upgrade image available for rollback.
+
+This project migrates Core only. When adding a bundle that uses SQL,
+provision its own schema and runtime account, configure its host URL
+and add its explicit migration step before starting the web server.
+See the [Core guide](https://github.com/TonkaGo/TonkaGoCore/blob/main/docs/bundles.md#separate-sql-accounts).

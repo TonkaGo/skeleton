@@ -73,7 +73,11 @@ EOF
 fi
 
 step "Building images and starting the stack"
-run docker compose -f "$COMPOSE_FILE" up -d --build
+cd "$SKELETON_DIR"
+run docker compose build tonkago
+run docker compose up -d --wait postgres
+run bash scripts/database.sh
+run docker compose up -d --no-deps tonkago
 
 if [ "$DRY_RUN" = "1" ]; then
   echo ""
