@@ -45,3 +45,7 @@ Uses TonkaGoCore v0.2.0-beta.12 with the matching Studio version: filters that e
 ## v0.2.0-beta.11
 
 Uses TonkaGoCore v0.2.0-beta.13 with the matching Studio version: rules for class fields and the completeness of objects per language. No migration.
+
+## v0.2.0-beta.12
+
+Uses TonkaGoCore v0.2.0-beta.14 with the matching Studio version: licences with an end date and duplicate files for assets. Run the migrations, Core adds one table.
