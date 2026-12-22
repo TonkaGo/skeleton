@@ -80,3 +80,18 @@ Use `bash scripts/update.sh --dry-run` then `bash scripts/update.sh`. The script
 backs up PostgreSQL and builds your current checkout. It preserves project
 templates, controllers and local configuration. For rollback restore the
 previous revision, database and matching files together.
+
+## Updating a running site
+
+Review and fast-forward your own project branch (`git pull --ff-only`).
+The command `bash scripts/update.sh --dry-run` checks the plan. Run
+`bash scripts/update.sh` on a single Compose host with Bash, flock, Docker
+Compose, tar and sha256sum. The script builds before maintenance, stops
+the app, saves a PostgreSQL dump and `/data`, runs migrations, adds missing
+translations and verifies readiness. The backup directory is private.
+Keep a separate copy of secrets and the previously deployed project revision.
+Coordinate other writers separately. For a migration failure keep the app
+offline, inspect logs, verify `sha256sum -c SHA256SUMS` inside the backup,
+and restore the matching database, files and previous release together
+in isolation before switching back. Do not rerun non-idempotent external
+operations. Rotate backups according to your storage policy.

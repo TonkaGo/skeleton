@@ -1,76 +1,55 @@
-#!/bin/bash
-# Back up and rebuild this checkout. Keep a separate backup of uploads.
-# Usage: bash scripts/update.sh [--dry-run]
+#!/usr/bin/env bash
+# Run from an approved project checkout. All data stays local.
 set -euo pipefail
-
-DRY_RUN=0
-for arg in "$@"; do
-  case "$arg" in
-    --dry-run) DRY_RUN=1 ;;
-    --help|-h) echo "Usage: update.sh [--dry-run]"; exit 0 ;;
-    *) echo "unknown argument: $arg" >&2; exit 2 ;;
+cd "$(dirname "$0")/.."
+umask 077
+case "${1:-}" in
+ --dry-run) echo "Plan: validate Compose, build, pause app, back up files and database, migrate, install missing labels, restart, verify."
+    if [[ -f .env ]];then docker compose config --quiet;fi
+    exit 0 ;;
+ --help|-h) echo "Usage: bash scripts/update.sh [--dry-run]"; exit 0 ;;
+ "") ;;
+ *) echo "Unknown option" >&2; exit 2 ;;
+esac
+command -v flock >/dev/null
+mkdir -p backups
+chmod 700 backups
+exec 9>backups/update.lock
+flock -n 9 || { echo "An update is already running." >&2;exit 1; }
+docker compose config --quiet
+app=$(docker compose ps -q tonkago)
+[[ -n "$app" ]] || { echo "Start the existing installation before updating." >&2;exit 1; }
+# Build before taking the site offline. The running container retains the old image.
+backup=$(mktemp -d "backups/$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX")
+docker inspect --format '{{.Image}}' "$app" > "$backup/image"
+git rev-parse HEAD >"$backup/checkout" 2>/dev/null || echo unversioned >"$backup/checkout"
+docker compose build tonkago
+phase=backup
+recover() {
+  case $phase in
+   backup) docker compose start tonkago || true ;;
+   *) docker compose stop tonkago || true
+      echo "Update incomplete. Review the error and restore matching data and code before restarting. Backup: $backup" >&2 ;;
   esac
-done
-
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SKELETON_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-COMPOSE_FILE="$SKELETON_DIR/docker-compose.yml"
-BACKUP_DIR="$SKELETON_DIR/backups"
-PORT="${TONKAGO_PORT:-8080}"
-if [ -f "$SKELETON_DIR/.env" ]; then
-  ENV_PORT=$(grep -E '^TONKAGO_PORT=' "$SKELETON_DIR/.env" | tail -1 | cut -d= -f2 || true)
-  [ -n "${ENV_PORT:-}" ] && PORT="$ENV_PORT"
-fi
-
-step() { echo ""; echo "==> $*"; }
-run() {
-  if [ "$DRY_RUN" = "1" ]; then
-    echo "  [dry-run] $*"
-  else
-    echo "  $ $*"
-    "$@"
-  fi
 }
-
-cd "$SKELETON_DIR"
-
-step "Backing up the database"
-if [ "$DRY_RUN" = "1" ]; then
-  echo "  [dry-run] would pg_dump to $BACKUP_DIR/pre-update-<timestamp>.sql.gz (keeping the newest 10)"
-else
-  # Dumps hold password hashes and unpublished content: owner only.
-  umask 077
-  mkdir -p "$BACKUP_DIR"
-  chmod 700 "$BACKUP_DIR"
-  TS=$(date +%Y%m%d-%H%M%S)
-  docker compose -f "$COMPOSE_FILE" exec -T postgres pg_dump -U "${POSTGRES_USER:-tonkago}" -d tonkago | gzip > "$BACKUP_DIR/pre-update-$TS.sql.gz"
-  chmod 600 "$BACKUP_DIR"/pre-update-*.sql.gz
-  echo "  backup written: pre-update-$TS.sql.gz"
-  ls -t "$BACKUP_DIR"/pre-update-*.sql.gz 2>/dev/null | tail -n +11 | xargs -r rm -f
-  echo "  older backups pruned (kept newest 10)"
-fi
-
-step "Building the current project"
-run docker compose -f "$COMPOSE_FILE" build tonkago
-
-step "Starting the updated stack"
-run docker compose -f "$COMPOSE_FILE" up -d --no-deps tonkago
-
-if [ "$DRY_RUN" = "1" ]; then
-  echo ""
-  echo "[dry-run] would wait for http://localhost:$PORT/healthz"
-  exit 0
-fi
-
-step "Waiting for the application"
-for _ in $(seq 1 30); do
-  if curl -fsS "http://127.0.0.1:$PORT/healthz" >/dev/null 2>&1; then
-    break
-  fi
-  sleep 2
-done
-curl -fsS "http://127.0.0.1:$PORT/healthz" >/dev/null || { echo "ERROR: application did not become healthy; check: docker compose -f $COMPOSE_FILE logs tonkago" >&2; exit 1; }
-
-step "Installing missing translations"
-run docker compose -f "$COMPOSE_FILE" exec -T tonkago /app/tonkago translations install
-echo "Project updated."
+trap recover ERR
+docker compose stop tonkago
+docker compose exec -T postgres pg_dump -Fc -U tonkago tonkago >"$backup/database.dump"
+docker compose exec -T postgres pg_restore --list <"$backup/database.dump" >/dev/null
+docker cp "$app:/data/." - >"$backup/files.tar"
+tar -tf "$backup/files.tar" >/dev/null
+(cd "$backup" && sha256sum database.dump files.tar >SHA256SUMS)
+phase=migration
+docker compose run --rm --no-deps -T tonkago migrate up
+docker compose run --rm --no-deps -T tonkago translations install
+docker compose up -d --no-deps tonkago
+ready() {
+ for _ in $(seq 1 45);do
+   if docker compose exec -T tonkago curl -fsS http://localhost:8080/readyz >/dev/null 2>&1;then return 0;fi
+   sleep 2
+ done
+ return 1
+}
+ready
+trap - ERR
+echo "Update complete. Keep the private backup in $backup."

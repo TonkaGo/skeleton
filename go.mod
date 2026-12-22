@@ -2,7 +2,7 @@ module github.com/TonkaGo/skeleton
 
 go 1.27.5
 
-require github.com/TonkaGo/TonkaGoCore v0.2.0-beta.1
+require github.com/TonkaGo/TonkaGoCore v0.2.0-beta.2
 
 require (
 	github.com/alexedwards/scs/pgxstore v0.0.0-20261119174900-ed2e92329119 // indirect
