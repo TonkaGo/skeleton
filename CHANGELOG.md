@@ -21,3 +21,7 @@ Uses TonkaGoCore v0.2.0-beta.6 with the matching Studio version. Server messages
 ## v0.2.0-beta.5
 
 Uses TonkaGoCore v0.2.0-beta.7 with the matching Studio version. The global asset grid offers tiles, failed theme changes restore all files.
+
+## v0.2.0-beta.6
+
+Uses TonkaGoCore v0.2.0-beta.8 with the matching Studio version: error log, colour styles with company colours in `config/studio.yaml` and fixed saved tabs. Run the migrations.
