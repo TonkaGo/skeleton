@@ -115,8 +115,9 @@ func TestStarterEndToEnd(t *testing.T) {
 		return response.StatusCode, responseBody
 	}
 
+	key := fmt.Sprintf("starter-test-%d", time.Now().UnixNano())
 	code, body := requestJSON(http.MethodPost, "/admin/api/v1/documents",
-		`{"site_id":1,"parent_id":1,"key":"starter-test","type":"document","template":"site/documents/default.html","language":"de"}`)
+		fmt.Sprintf(`{"site_id":1,"parent_id":1,"key":"%s","type":"document","template":"site/documents/default.html","language":"de"}`, key))
 	if code != http.StatusCreated {
 		t.Fatalf("create example page = %d (%s)", code, body)
 	}
@@ -152,7 +153,7 @@ func TestStarterEndToEnd(t *testing.T) {
 
 	// --- public page: the placed editables render ---
 	publicClient := &http.Client{}
-	publicResponse, err := publicClient.Get(base + "/starter-test")
+	publicResponse, err := publicClient.Get(base + "/" + key)
 	if err != nil {
 		t.Fatalf("public example: %v", err)
 	}
