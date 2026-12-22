@@ -57,3 +57,7 @@ Uses TonkaGoCore v0.2.0-beta.15. The bundle [TonkaGoPIM](https://github.com/Tonk
 ## v0.2.0-beta.14
 
 Uses TonkaGoCore v0.2.0-beta.16 with the matching Studio version: time-limited links for pages and files. Run the migrations, Core adds one table.
+
+## v0.2.0-beta.15
+
+Uses Core v0.2.0-beta.17 with the matching Studio: a time-limited link ends on a day chosen in the calendar.
