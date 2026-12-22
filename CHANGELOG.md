@@ -61,3 +61,7 @@ Uses TonkaGoCore v0.2.0-beta.16 with the matching Studio version: time-limited l
 ## v0.2.0-beta.15
 
 Uses Core v0.2.0-beta.17 with the matching Studio: a time-limited link ends on a day chosen in the calendar.
+
+## v0.2.0-beta.16
+
+Uses Core v0.2.0-beta.18.
