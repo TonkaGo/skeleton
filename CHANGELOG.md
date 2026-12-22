@@ -41,3 +41,7 @@ Uses TonkaGoCore v0.2.0-beta.11 with the matching Studio version. Administrators
 ## v0.2.0-beta.10
 
 Uses TonkaGoCore v0.2.0-beta.12 with the matching Studio version: filters that each user can save, and editing several objects or assets together. Run the migrations, Core adds one table.
+
+## v0.2.0-beta.11
+
+Uses TonkaGoCore v0.2.0-beta.13 with the matching Studio version: rules for class fields and the completeness of objects per language. No migration.
