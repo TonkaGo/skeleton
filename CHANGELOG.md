@@ -65,3 +65,7 @@ Uses Core v0.2.0-beta.17 with the matching Studio: a time-limited link ends on a
 ## v0.2.0-beta.16
 
 Uses Core v0.2.0-beta.18.
+
+## v0.2.0-beta.17
+
+Uses Core v0.2.0-beta.19.
