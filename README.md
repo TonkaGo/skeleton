@@ -5,6 +5,8 @@ The starting point for a new project with
 then the code is yours: templates, controllers, configuration. The CMS itself
 stays a dependency that you update.
 
+[Create a page with Node, Vite, SCSS and JavaScript](docs/frontend.md)
+
 ## Install
 
 You need Docker with Compose v2, Git and OpenSSL.
