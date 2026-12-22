@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 FROM oven/bun:1 AS studio-build
 WORKDIR /app/studio
-ADD https://github.com/TonkaGo/TonkaGoStudio.git#e99c339f467913fa93063d53cc976de8e2f75583 ./
+ADD https://github.com/TonkaGo/TonkaGoStudio.git#469e5ce7c4541c186b769e45dcbdaf3396b7f988 ./
 RUN bun install --frozen-lockfile && bun run build
 
 FROM golang:1.27.5-bookworm AS builder

@@ -1,0 +1,9 @@
+# Copy to config/mailer.yaml only after providing both secrets.
+mailer:
+  default: main
+  transports:
+    main:
+      dsn_env: SMTP_MAIN_DSN
+    bulk:
+      dsn_env: SMTP_BULK_DSN
+      sites: [default]

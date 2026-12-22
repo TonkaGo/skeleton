@@ -116,3 +116,11 @@ This project migrates Core only. When adding a bundle that uses SQL,
 provision its own schema and runtime account, configure its host URL
 and add its explicit migration step before starting the web server.
 See the [Core guide](https://github.com/TonkaGo/TonkaGoCore/blob/main/docs/bundles.md#separate-sql-accounts).
+
+## Optional SMTP profiles
+
+To enable profile selection with Core beta.4, copy
+`config/mailer.example.yaml` to `config/mailer.yaml`. Adapt the site
+keys, provide both DSNs through the private server environment and rebuild.
+Grant profile access in Roles before sending. The example is inactive.
+See [mail configuration](https://tonkago.github.io/TonkaGoDocs/Core/emails/#named-transports).
