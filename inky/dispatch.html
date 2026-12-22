@@ -21,8 +21,8 @@
     <column lg="5" sm="12"><div class="note">{{ .Doc.Editable.Input "tip" (dict "placeholder" "Quick tip") }}</div></column>
   </row>
   <row><column lg="12">
-    <button href="https://example.org/">Explore the project</button>
-    {{ with .Data.UnsubscribeURL }}<a href="{{ . }}">Unsubscribe</a>{{ end }}
+    <div class="copy"><button href="https://example.org/">Explore the project</button>
+    {{ with .Data.UnsubscribeURL }}<a href="{{ . }}">Unsubscribe</a>{{ end }}</div>
   </column></row>
 </container>
 </body></html>

@@ -29,3 +29,7 @@ Uses TonkaGoCore v0.2.0-beta.8 with the matching Studio version: error log, colo
 ## v0.2.0-beta.7
 
 Uses TonkaGoCore v0.2.0-beta.10 with the matching Studio version. Users can add a profile picture and sign in with named passkeys. Run the migrations when you update.
+
+## v0.2.0-beta.8
+
+The button and unsubscribe link of the example email line up with the text.
