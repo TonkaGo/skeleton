@@ -1,0 +1,15 @@
+.git
+.github
+.env*
+**/.env*
+**/node_modules
+**/dist
+var
+backups
+*.dump
+*.sql.gz
+go.work*
+config/local/*
+!config/local/.gitkeep
+
+cmd/tonkago/tonkago

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/tonkago/tonkago"
+	"github.com/TonkaGo/TonkaGoCore"
 )
 
 func main() {

@@ -1,8 +1,5 @@
 #!/bin/bash
-# TonkaGo server update: backup -> pull -> up -> healthcheck ->
-# prune dangling images. Migrations run automatically on start.
-# Rollback: pin TONKAGO_IMAGE_TAG=sha-<previous> in .env, pull, up;
-# restore the pre-update backup if needed (see below).
+# Back up and rebuild this checkout. Keep a separate backup of uploads.
 # Usage: bash scripts/update.sh [--dry-run]
 set -euo pipefail
 
@@ -53,15 +50,15 @@ else
   echo "  older backups pruned (kept newest 10)"
 fi
 
-step "Pulling the latest image"
-run docker compose -f "$COMPOSE_FILE" pull
+step "Building the current project"
+run docker compose -f "$COMPOSE_FILE" build tonkago
 
 step "Starting the updated stack"
-run docker compose -f "$COMPOSE_FILE" up -d
+run docker compose -f "$COMPOSE_FILE" up -d --no-deps tonkago
 
 if [ "$DRY_RUN" = "1" ]; then
   echo ""
-  echo "[dry-run] would wait for http://localhost:$PORT/healthz and prune dangling images"
+  echo "[dry-run] would wait for http://localhost:$PORT/healthz"
   exit 0
 fi
 
@@ -76,12 +73,4 @@ curl -fsS "http://127.0.0.1:$PORT/healthz" >/dev/null || { echo "ERROR: applicat
 
 step "Installing missing translations"
 run docker compose -f "$COMPOSE_FILE" exec -T tonkago /app/tonkago translations install
-
-step "Cleaning up dangling images"
-run docker image prune -f
-
-step "Done"
-echo "  Studio:  http://localhost:$PORT/admin/"
-echo "  Health:  http://localhost:$PORT/healthz"
-echo "  Rollback: set TONKAGO_IMAGE_TAG=sha-<previous> in $SKELETON_DIR/.env, then pull + up -d."
-echo "  DB restore (destructive): gunzip -c $BACKUP_DIR/pre-update-<timestamp>.sql.gz | docker compose -f $COMPOSE_FILE exec -T postgres psql -U \${POSTGRES_USER:-tonkago} -d tonkago"
+echo "Project updated."

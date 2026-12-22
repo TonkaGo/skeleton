@@ -1,25 +1,14 @@
-#syntax=docker/dockerfile:1.7
-
-# Fresh-server build for a skeleton project. The build context is
-# the PARENT directory containing the sibling checkouts:
-#   docker build -f skeleton/Dockerfile .
-# (scripts/quickstart.sh prepares that layout and .dockerignore.)
-
+# syntax=docker/dockerfile:1.7
 FROM oven/bun:1 AS studio-build
 WORKDIR /app/studio
-COPY tonkago/studio/package.json tonkago/studio/bun.lock ./
-COPY tonkago/openapi /app/openapi
-COPY tonkago/translations /app/translations
-RUN bun install --frozen-lockfile
-COPY tonkago/studio/ ./
-RUN bun run codegen && bun run build
+ADD https://github.com/TonkaGo/TonkaGoStudio.git#9a4f38a6a0c26b3f83faa6ab43386dec3ffc890e ./
+RUN bun install --frozen-lockfile && bun run build
 
 FROM golang:1.27.5-bookworm AS builder
 WORKDIR /src
-ENV GOPRIVATE=github.com/TonkaGo/*
-COPY tonkago ./tonkago
-COPY skeleton ./skeleton
-WORKDIR /src/skeleton
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod go mod download
+COPY . .
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/tonkago ./cmd/tonkago
@@ -36,9 +25,9 @@ RUN apt-get update \
 WORKDIR /app
 COPY --from=builder /out/tonkago /app/tonkago
 COPY --from=studio-build /app/studio/dist /app/admin-dist
-COPY skeleton/templates ./templates
-COPY skeleton/config ./config
-COPY tonkago/bricks ./bricks
+COPY templates ./templates
+COPY config ./config
+ADD https://github.com/TonkaGo/TonkaGoBricks.git#746c6b91a5ed1f11d6f4e86522f769f17dc0756f ./bricks
 
 ENV TONKAGO_BIND_ADDR=0.0.0.0:8080 \
     TONKAGO_DATA_DIR=/data \

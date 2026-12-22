@@ -13,21 +13,13 @@ import (
 	"testing"
 	"time"
 
-	tonkago "github.com/tonkago/tonkago"
+	tonkago "github.com/TonkaGo/TonkaGoCore"
 )
 
 func TestStarterEndToEnd(t *testing.T) {
 	databaseURL := os.Getenv("TEST_DATABASE_URL")
 	if databaseURL == "" {
 		t.Skip("TEST_DATABASE_URL not set (scripts/test-db.sh)")
-	}
-
-	repoRoot, err := filepath.Abs("../tonkago")
-	if err != nil {
-		t.Fatalf("resolve core repo: %v", err)
-	}
-	if _, err := os.Stat(filepath.Join(repoRoot, "go.mod")); err != nil {
-		t.Skipf("core checkout not available next to the skeleton: %v", err)
 	}
 
 	t.Setenv("TONKAGO_DATABASE_URL", databaseURL)

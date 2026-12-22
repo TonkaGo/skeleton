@@ -9,3 +9,9 @@ cmd/tonkago/tonkago
 backups/
 *.dump
 *.sql.gz
+
+.env.*
+!.env.example
+go.work*
+node_modules/
+dist/
