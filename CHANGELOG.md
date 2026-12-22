@@ -33,3 +33,7 @@ Uses TonkaGoCore v0.2.0-beta.10 with the matching Studio version. Users can add 
 ## v0.2.0-beta.8
 
 The button and unsubscribe link of the example email line up with the text.
+
+## v0.2.0-beta.9
+
+Uses TonkaGoCore v0.2.0-beta.11 with the matching Studio version. Administrators choose the default colour style in the system settings or with `TONKAGO_STUDIO_STYLE`.
