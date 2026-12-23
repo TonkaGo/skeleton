@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 FROM oven/bun:1 AS studio-build
 WORKDIR /app/studio
-ADD https://github.com/TonkaGo/TonkaGoStudio.git#7dd4f65f77973bd4b50308a5f5903505adf1fd05 ./
+ADD https://github.com/TonkaGo/TonkaGoStudio.git#2c0e8b32e43a2a202984f62d840fa16e708a239e ./
 RUN bun install --frozen-lockfile && bun run build
 
 FROM oven/bun:1 AS frontend-build

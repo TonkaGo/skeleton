@@ -102,6 +102,10 @@ Uses Core v0.2.0-beta.24 and the Studio with translated editor labels.
 
 Uses Core v0.2.0-beta.26 and the Studio with the updated browser router.
 
+## v0.2.0-beta.30
+
+Every section of an editor or bundle has its own link, and its name appears on hover. Bundle pages use the slim tab bar. System health shows the bundle versions over the full width and links to the cron jobs.
+
 ## v0.2.0-beta.29
 
 The document editor and its preview have square corners.
