@@ -102,6 +102,10 @@ Uses Core v0.2.0-beta.24 and the Studio with translated editor labels.
 
 Uses Core v0.2.0-beta.26 and the Studio with the updated browser router.
 
+## v0.2.0-beta.28
+
+The document editor uses the slim Studio scrollbar.
+
 ## v0.2.0-beta.27
 
 Uses Core v0.2.0-beta.29 with clear messages for unknown languages and websites.
