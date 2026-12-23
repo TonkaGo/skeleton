@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 umask 077
 case "${1:-}" in
- --dry-run) echo "Plan: validate Compose, build, pause app, back up files and database, migrate, install missing labels, restart, verify."
+ --dry-run) echo "Plan: validate Compose, build, show the maintenance page, pause app, back up files and database, migrate, install missing labels, restart, verify."
     if [[ -f .env ]];then docker compose config --quiet;fi
     exit 0 ;;
  --help|-h) echo "Usage: bash scripts/update.sh [--dry-run]"; exit 0 ;;
@@ -24,16 +24,31 @@ backup=$(mktemp -d "backups/$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX")
 docker inspect --format '{{.Image}}' "$app" > "$backup/image"
 git rev-parse HEAD >"$backup/checkout" 2>/dev/null || echo unversioned >"$backup/checkout"
 docker compose build tonkago
+# A small container shows the maintenance page on the same port while the
+# application is stopped. An update never fails because of it.
+page="$(docker inspect --format '{{ index .Config.Labels "com.docker.compose.project" }}' "$app")-maintenance"
+page_on() {
+  docker compose run -d --rm -T --no-deps --service-ports --use-aliases --name "$page" tonkago maintenance serve >/dev/null ||
+    echo "The maintenance page did not start. The update continues without it." >&2
+}
+page_off() {
+  if docker container inspect "$page" >/dev/null 2>&1; then docker rm -f "$page" >/dev/null; fi
+}
 phase=backup
 recover() {
   case $phase in
-   backup) docker compose start tonkago || true ;;
+   backup) page_off || true
+      docker compose start tonkago || true ;;
    *) docker compose stop tonkago || true
-      echo "Update incomplete. Review the error and restore matching data and code before restarting. Backup: $backup" >&2 ;;
+      docker container inspect "$page" >/dev/null 2>&1 || page_on
+      echo "Update incomplete. Review the error and restore matching data and code before restarting. Backup: $backup" >&2
+      echo "Visitors see the maintenance page. Remove it before you start the application: docker rm -f $page" >&2 ;;
   esac
 }
 trap recover ERR
+page_off
 docker compose stop tonkago
+page_on
 docker compose exec -T postgres pg_dump -Fc -U tonkago tonkago >"$backup/database.dump"
 docker compose exec -T postgres pg_restore --list <"$backup/database.dump" >/dev/null
 docker cp "$app:/data/." - >"$backup/files.tar"
@@ -42,6 +57,7 @@ tar -tf "$backup/files.tar" >/dev/null
 phase=migration
 bash scripts/database.sh
 docker compose run --rm --no-deps -T tonkago translations install
+page_off
 docker compose up -d --no-deps tonkago
 ready() {
  for _ in $(seq 1 45);do

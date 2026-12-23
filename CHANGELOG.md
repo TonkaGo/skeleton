@@ -102,6 +102,10 @@ Uses Core v0.2.0-beta.24 and the Studio with translated editor labels.
 
 Uses Core v0.2.0-beta.26 and the Studio with the updated browser router.
 
+## v0.2.0-beta.32
+
+Uses Core v0.2.0-beta.30 with the maintenance mode. `scripts/update.sh` shows the page `templates/site/maintenance.html` while the application is stopped.
+
 ## v0.2.0-beta.31
 
 The log console of the cron jobs follows light and dark mode.

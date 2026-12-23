@@ -89,7 +89,7 @@ Review and fast-forward your own project branch (`git pull --ff-only`).
 The command `bash scripts/update.sh --dry-run` checks the plan. Run
 `bash scripts/update.sh` on a single Compose host with Bash, flock, Docker
 Compose, tar and sha256sum. The script builds before maintenance, stops
-the app, saves a PostgreSQL dump and `/data`, runs migrations, adds missing
+the app, shows the [maintenance page](#maintenance-page) in its place, saves a PostgreSQL dump and `/data`, runs migrations, adds missing
 translations and verifies readiness. The backup directory is private.
 Keep a separate copy of secrets and the previously deployed project revision.
 Coordinate other writers separately. For a migration failure keep the app
@@ -97,6 +97,17 @@ offline, inspect logs, verify `sha256sum -c SHA256SUMS` inside the backup,
 and restore the matching database, files and previous release together
 in isolation before switching back. Do not rerun non-idempotent external
 operations. Rotate backups according to your storage policy.
+
+## Maintenance page
+
+`templates/site/maintenance.html` is the page that visitors see while an
+administrator has locked the website (**System settings**, **Maintenance
+mode**) and while `scripts/update.sh` has stopped the application. During an
+update a small container named `<project>-maintenance` answers on the same
+port with status 503. When an update fails, the page stays until you remove
+the container with the command that the script prints. The switch, the texts
+and the template are described in the
+[Core documentation](https://github.com/TonkaGo/TonkaGoCore/blob/main/docs/maintenance.md).
 
 ## Database roles
 
