@@ -89,3 +89,7 @@ The quickstart sets `TONKAGO_PUBLIC_SCHEME=http`, so language links and links in
 ## v0.2.0-beta.22
 
 Uses the current Studio version.
+
+## v0.2.0-beta.23
+
+Uses the Studio version that reads typed dates with the day first.
