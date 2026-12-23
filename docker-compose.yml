@@ -15,6 +15,13 @@ services:
       timeout: 5s
       retries: 10
   tonkago:
+    # Only runtime data and scratch space are writable.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,mode=1777
     logging:
       driver: json-file
       options:

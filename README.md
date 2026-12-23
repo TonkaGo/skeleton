@@ -124,3 +124,12 @@ To enable profile selection with Core beta.4, copy
 keys, provide both DSNs through the private server environment and rebuild.
 Grant profile access in Roles before sending. The example is inactive.
 See [mail configuration](https://tonkago.github.io/TonkaGoDocs/Core/emails/#named-transports).
+
+### Container permissions
+
+The CMS runs as UID 10001 without Linux capabilities. The image filesystem is
+read-only and the process cannot gain privileges when executing programs.
+Keep uploads and persistent application data in the project volume at `/data`.
+Temporary files in `/tmp` disappear on restart. Store application code in Git
+and rebuild the image to deploy changes. Keep the Docker socket and other
+projects' directories out of the container.
