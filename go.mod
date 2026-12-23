@@ -2,7 +2,7 @@ module github.com/TonkaGo/skeleton
 
 go 1.27.5
 
-require github.com/TonkaGo/TonkaGoCore v0.2.0-beta.28
+require github.com/TonkaGo/TonkaGoCore v0.2.0-beta.29
 
 require (
 	github.com/TonkaGo/TonkaGoStudio/translations v0.2.0-beta.27 // indirect
