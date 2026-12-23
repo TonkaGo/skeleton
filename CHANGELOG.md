@@ -85,3 +85,7 @@ Uses Core v0.2.0-beta.22.
 ## v0.2.0-beta.21
 
 The quickstart sets `TONKAGO_PUBLIC_SCHEME=http`, so language links and links in mails work without HTTPS. Set it to `https` behind TLS.
+
+## v0.2.0-beta.22
+
+Uses the current Studio version.
