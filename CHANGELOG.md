@@ -93,3 +93,7 @@ Uses the current Studio version.
 ## v0.2.0-beta.23
 
 Uses the Studio version that reads typed dates with the day first.
+
+## v0.2.0-beta.24
+
+Uses Core v0.2.0-beta.24 and the Studio with translated editor labels.
