@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 FROM oven/bun:1 AS studio-build
 WORKDIR /app/studio
-ADD https://github.com/TonkaGo/TonkaGoStudio.git#b361c69a840ac21b84eae04639d7e7b781d9e7f7 ./
+ADD https://github.com/TonkaGo/TonkaGoStudio.git#9b175ce2ac9e0827d5a9fe12dc3a179b966a92ae ./
 RUN bun install --frozen-lockfile && bun run build
 
 FROM oven/bun:1 AS frontend-build
@@ -36,7 +36,7 @@ COPY --from=frontend-build /app/frontend/dist /app/frontend-dist
 COPY scripts/install-layout.sh scripts/entrypoint.sh /app/
 COPY templates ./templates
 COPY config ./config
-ADD https://github.com/TonkaGo/TonkaGoBricks.git#031ab4186e98f865dd1fbd1e66925e28d745a881 ./bricks
+ADD https://github.com/TonkaGo/TonkaGoBricks.git#18fca44796140233e643f02381c3773a2c6f859c ./bricks
 
 ENV TONKAGO_BIND_ADDR=0.0.0.0:8080 \
     TONKAGO_DATA_DIR=/data \

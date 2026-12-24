@@ -69,7 +69,7 @@ shows the value with `{{ .Controller.title }}`.
 **Bricks** are pinned in Docker. Add `COPY bricks/ ./bricks/` after the
 standard brick step for project extensions.
 
-**Bundles** are optional. Run `go get github.com/TonkaGo/TonkaGoNewsletter@v0.2.0-beta.1`,
+**Bundles** are optional. Run `go get github.com/TonkaGo/TonkaGoNewsletter@v1.0.0-rc.1`,
 register the bundle in `cmd/tonkago/main.go` and run `go mod tidy`.
 Review its configuration, permissions and migrations before starting.
 

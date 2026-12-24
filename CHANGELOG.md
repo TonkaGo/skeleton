@@ -1,4 +1,8 @@
 
+## v1.0.0-rc.1
+
+Release candidate for 1.0 with Core, Studio and Bricks v1.0.0-rc.1. Update with `scripts/update.sh`.
+
 ## v0.2.0-beta.1
 
 Uses the published TonkaGoCore Go module without local path replacements.
