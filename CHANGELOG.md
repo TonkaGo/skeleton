@@ -1,4 +1,8 @@
 
+## v1.0.0-rc.7
+
+Uses Core v1.0.0-rc.7. Visitors only get the thumbnails of images on a page, no longer the original. Templates that contain `/asset/…` for an image must use `.Doc.Asset.URL`. Update with `scripts/update.sh`.
+
 ## v1.0.0-rc.6
 
 Uses Core v1.0.0-rc.6 with the matching Studio. Update with `scripts/update.sh`.
