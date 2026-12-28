@@ -1,4 +1,8 @@
 
+## v1.0.0-rc.6
+
+Uses Core v1.0.0-rc.6 with the matching Studio. Update with `scripts/update.sh`.
+
 ## v1.0.0-rc.4
 
 Uses Core v1.0.0-rc.4 with the matching Studio. Update with `scripts/update.sh`.
