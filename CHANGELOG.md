@@ -1,4 +1,8 @@
 
+## v1.0.0-rc.4
+
+Uses Core v1.0.0-rc.4 with the matching Studio. Update with `scripts/update.sh`.
+
 ## v1.0.0-rc.1
 
 Release candidate for 1.0 with Core, Studio and Bricks v1.0.0-rc.1. Update with `scripts/update.sh`.
