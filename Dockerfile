@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 FROM oven/bun:1 AS studio-build
 WORKDIR /app/studio
-ADD https://github.com/TonkaGo/TonkaGoStudio.git#b9b5eb08f3ebd288d7efbb7fa30d4281b425f2f4 ./
+ADD https://github.com/TonkaGo/TonkaGoStudio.git#cd246f0aabd9769b38942c2bd58553f78188981a ./
 RUN bun install --frozen-lockfile && bun run build
 
 # Foundation Inky v2.0.0-beta.11 runs only in the build stage.
