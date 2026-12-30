@@ -26,14 +26,17 @@ func TestStarterEndToEnd(t *testing.T) {
 	t.Setenv("TONKAGO_BIND_ADDR", "127.0.0.1:8077")
 	t.Setenv("TONKAGO_DATA_DIR", t.TempDir())
 	// The test process runs in the skeleton package dir; the theme is
-	// the skeleton's own templates folder. No bricks are mounted:
+	// the private theme build. No bricks are mounted:
 	// the example page must work on a first installation without the
 	// separate bricks repository.
 	bricksDir := filepath.Join(t.TempDir(), "bricks")
 	if err := os.MkdirAll(bricksDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("TONKAGO_THEMES_DIR", "./templates")
+	if _, err := os.Stat("var/build/themes/site/emails/contact.inky.html"); err != nil {
+		t.Fatal("build the private theme tree first with sh inky/build.sh")
+	}
+	t.Setenv("TONKAGO_THEMES_DIR", "./var/build/themes")
 	t.Setenv("TONKAGO_BRICKS_DIR", bricksDir)
 	t.Setenv("TONKAGO_ADMIN_DIST_DIR", "")
 	t.Setenv("TONKAGO_COOKIE_SECURE", "false")
