@@ -7,6 +7,14 @@ stays a dependency that you update.
 
 [Create a page with Node, Vite, SCSS and JavaScript](docs/frontend.md)
 
+## Contact email
+
+Docker builds both Contact and Dispatch from Inky and SCSS. In Studio,
+choose the contact template on an email document and edit its heading
+and introduction. [Connect your form and add another template](docs/frontend.md#build-email-templates).
+
+![Contact email preview with sample form data](docs/images/contact-email.png)
+
 ## Install
 
 You need Docker with Compose v2, Git and OpenSSL.

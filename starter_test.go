@@ -132,6 +132,37 @@ func TestStarterEndToEnd(t *testing.T) {
 		t.Fatalf("editables template not listed = %d (%s)", code, body)
 	}
 
+	// Check the generated templates through the same API that Studio uses.
+	code, body = requestJSON(http.MethodGet, "/admin/api/v1/email-templates", "")
+	for _, name := range []string{"contact", "dispatch"} {
+		if code != http.StatusOK || !strings.Contains(string(body), "site/emails/"+name+".inky.html") {
+			t.Fatalf("missing email template %s (status %d)", name, code)
+		}
+	}
+	code, body = requestJSON(http.MethodPost, "/admin/api/v1/documents",
+		fmt.Sprintf(`{"site_id":1,"parent_id":1,"key":"%s-mail","type":"email","template":"site/emails/contact.inky.html"}`, key))
+	var mail struct {
+		ID int64 `json:"id"`
+	}
+	if code != http.StatusCreated || json.Unmarshal(body, &mail) != nil || mail.ID == 0 {
+		t.Fatalf("create email = %d (%s)", code, body)
+	}
+	mailPath := fmt.Sprintf("/admin/api/v1/documents/%d", mail.ID)
+	code, body = requestJSON(http.MethodPost, mailPath+"/save",
+		`{"editables":[{"name":"headline","type":"input","data":{"text":"Email preview test"}}]}`)
+	if code != http.StatusOK {
+		t.Fatalf("save email = %d (%s)", code, body)
+	}
+	code, body = requestJSON(http.MethodGet, mailPath+"/preview", "")
+	if code != http.StatusOK {
+		t.Fatalf("preview email = %d", code)
+	}
+	for _, want := range []string{"Email preview test", "white-space:pre-line", "@media", "<table"} {
+		if !strings.Contains(string(body), want) {
+			t.Errorf("contact preview missing %q", want)
+		}
+	}
+
 	// Settings + editables as working draft, then publish.
 	code, body = requestJSON(http.MethodPut,
 		fmt.Sprintf("/admin/api/v1/documents/%d/settings", created.ID),

@@ -65,13 +65,13 @@ for (const article of document.querySelectorAll("[data-story]")) {
 ## Separate the stylesheets
 
 Use `frontend/default` for the fallback theme. Keep layout markup in
-`templates/site` and edit styles in these three files.
+`templates/site` and edit styles in these files.
 
 | Source | Vite manifest key | Used by |
 | --- | --- | --- |
 | `template.scss` | `default/main.js` | Public pages and Studio previews |
 | `editables.scss` | `default/editables.js` | Studio editing iframe only |
-| `email.scss` | `default/email.scss` | Dispatch at build time |
+| `email.scss` | `default/email.scss` | Shared by Contact and Dispatch |
 
 The JavaScript entries import their matching SCSS files. Keep the following
 calls in the layout head. The second call skips the brick styles already
@@ -103,22 +103,71 @@ The server reads the `static` subdirectory of its configured data directory.
 To build without installing, run `bun run --bun build:layout` in
 `frontend` after `bun install --frozen-lockfile`.
 
-## Build Dispatch
+## Build email templates
 
-Edit `inky/dispatch.html` and `frontend/default/email.scss`. Keep the
-`<!-- email-styles -->` marker in the head. Run `sh inky/build.sh` with
-Foundation Inky v2.0.0-beta.11 on PATH or set `INKY_BIN` to its absolute path.
-The script builds Vite entries, reads the CSS filename from
-`frontend/dist/.vite/manifest.json` and passes the HTML with CSS to Inky.
-Commit the compiled `templates/site/emails/dispatch.inky.html` with the
-sources. Rebuild the image to deploy. Email clients receive inline styles
-and media queries without loading your Vite assets. Docker and the running
-CMS use the compiled template without invoking Inky.
+The Docker image build runs Vite and Foundation Inky once. Studio previews
+and delivery use the compiled HTML. No CSS request, Node process or Inky
+binary is required when sending. The Docker build downloads a checksum-pinned
+Inky v2.0.0-beta.11 binary for Linux build hosts on amd64 or arm64.
+
+![Contact email with fictional form data](images/contact-email.png)
+
+### Connect a contact form
+
+1. Create an **Email** document in Studio. Choose the template with path
+   `site/emails/contact.inky.html`. Set a subject, a trusted sender and the
+   recipient for incoming enquiries.
+2. Edit the heading and introduction. Save, preview and publish. Empty headings
+   fall back to “New contact request”. Missing visitor fields display a dash.
+3. In the project's [form controller](https://tonkago.github.io/TonkaGoDocs/Core/forms/),
+   select that email document for delivery. Provide the validated text values
+   `name`, `email` and `message` in the email data. Use the visitor's address
+   for Reply-To only after validation. The example adds no public form or mail route.
+4. Send a test submission to a local mail catcher. Verify line breaks,
+   special characters and the narrow layout. Test real mail clients before launch.
+
+Go fills `{{ .Data.message }}` and the other escaped values when rendering.
+Form submissions, translations and Studio edits need no rebuild. Keep a
+styled wrapper around editable content because the compiler cannot see HTML
+that editors insert later.
+
+### Add another template
+
+Copy `inky/contact.html` to `inky/receipt.html`. Keep exactly one
+`<!-- email-styles -->` in the head. The builder reads all HTML files directly
+inside `inky/`. Use letters, numbers, underscores and hyphens for the stem.
+
+- Shared styles live in `frontend/default/email.scss`.
+- Add optional styles in `frontend/default/emails/receipt.scss`. Vite discovers
+  these automatically. Sass partials starting with an underscore are excluded.
+- The builder reads the hashed CSS from the Vite manifest and passes it to
+  Inky. It inlines ordinary styles and keeps responsive rules in the email.
+  Only Dispatch opts into static Outlook buttons. Keep Go expressions out
+  of Outlook conditional comments.
+
+After changing markup or styles, regenerate the checked-in HTML. Run
+`sh inky/build.sh` from the project root with
+[Inky v2.0.0-beta.11](https://github.com/foundation/inky/releases/tag/v2.0.0-beta.11)
+on PATH or set `INKY_BIN` to its absolute path. Alternatively, use Docker
+from the project root without installing Inky locally.
+
+```sh
+docker build --target frontend-build -t skeleton-frontend .
+docker run --rm --network none --user "$(id -u):$(id -g)" \
+  -v "$PWD/templates/site/emails:/output" skeleton-frontend \
+  sh -ec 'cp /app/templates/site/emails/*.inky.html /output/'
+```
+
+Commit the source, styles and generated `templates/site/emails/receipt.inky.html`
+together. CI compares each generated file with its checked-in copy. Reload
+templates for a local source installation or rebuild and redeploy the image.
+To retire a template, reassign its email documents before removing the source,
+optional SCSS and generated file.
 
 ## Add a second website
 
 For the theme key `shop` create `frontend/shop/main.js` and `frontend/shop/editables.js`. Import each site stylesheet from its own entry. In `frontend/vite.config.ts` use
-`input: ["default/main.js", "default/editables.js", "default/email.scss", "shop/main.js", "shop/editables.js"]`. Rebuild and deploy both
+`input: ["default/main.js", "default/editables.js", "default/email.scss", ...mailStyles, "shop/main.js", "shop/editables.js"]`. Rebuild and deploy both
 entries together. The renderer checks the active theme key first and
 falls back to `default/main.js`. The helper argument stays `"main"`.
 A different bundler must produce the same manifest keys, relative file
