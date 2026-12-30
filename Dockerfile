@@ -18,7 +18,7 @@ RUN bun install --frozen-lockfile
 COPY --from=inky /inky.tgz /tmp/inky.tgz
 RUN tar -xzf /tmp/inky.tgz -C /usr/local/bin inky
 COPY frontend/ ./
-COPY inky/ /app/inky/
+COPY templates/ /app/templates/
 RUN bun run --bun build:email
 
 FROM golang:1.27.5-bookworm AS builder
@@ -44,8 +44,7 @@ COPY --from=builder /out/tonkago /app/tonkago
 COPY --from=studio-build /app/studio/dist /app/admin-dist
 COPY --from=frontend-build /app/frontend/dist /app/frontend-dist
 COPY scripts/install-layout.sh scripts/entrypoint.sh /app/
-COPY templates ./templates
-COPY --from=frontend-build /app/templates/site/emails/ ./templates/site/emails/
+COPY --from=frontend-build /app/var/build/themes/ ./build/themes/
 COPY config ./config
 ADD https://github.com/TonkaGo/TonkaGoBricks.git#18fca44796140233e643f02381c3773a2c6f859c ./bricks
 
@@ -53,7 +52,7 @@ ENV TONKAGO_BIND_ADDR=0.0.0.0:8080 \
     TONKAGO_DATA_DIR=/data \
     TONKAGO_ADMIN_DIST_DIR=/app/admin-dist \
     TONKAGO_BRICKS_DIR=/app/bricks \
-    TONKAGO_THEMES_DIR=/app/templates \
+    TONKAGO_THEMES_DIR=/app/build/themes \
     TONKAGO_COOKIE_SECURE=true \
     TONKAGO_LOG=info,tonkago=debug \
     HOME=/tmp

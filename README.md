@@ -9,7 +9,10 @@ stays a dependency that you update.
 
 ## Contact email
 
-Docker builds both Contact and Dispatch from Inky and SCSS. In Studio,
+Edit the [Contact source](templates/site/emails/contact.inky.html) and
+[SCSS](frontend/default/emails/contact.scss). Docker compiles Contact
+and Dispatch into a private runtime directory. Git holds only the sources.
+In Studio,
 choose the contact template on an email document and edit its heading
 and introduction. [Connect your form and add another template](docs/frontend.md#build-email-templates).
 

@@ -97,7 +97,8 @@ Old hashed files stay available for cached pages. Refresh any generated
 HTML after deployment. Prune stale hashes only once old pages have expired.
 
 For a local server, run `sh scripts/build-layout.sh` from the project root
-with Bun or Node 22.12+ and npm. The script installs into `var/static`.
+with Bun or Node 22.12+ and npm. This installs public assets into `var/static`.
+Build the private themes separately as described below.
 Set `TONKAGO_STATIC_DIR` for the script if your data directory differs.
 The server reads the `static` subdirectory of its configured data directory.
 To build without installing, run `bun run --bun build:layout` in
@@ -133,9 +134,9 @@ that editors insert later.
 
 ### Add another template
 
-Copy `inky/contact.html` to `inky/receipt.html`. Keep exactly one
-`<!-- email-styles -->` in the head. The builder reads all HTML files directly
-inside `inky/`. Use letters, numbers, underscores and hyphens for the stem.
+Copy `templates/site/emails/contact.inky.html` to `receipt.inky.html` in the same folder. Keep exactly one
+`<!-- email-styles -->` in the head. The builder reads all `*.inky.html` files directly
+inside `templates/site/emails/`. Ordinary HTML templates pass through unchanged. Use letters, numbers, underscores and hyphens for the stem.
 
 - Shared styles live in `frontend/default/email.scss`.
 - Add optional styles in `frontend/default/emails/receipt.scss`. Vite discovers
@@ -145,24 +146,26 @@ inside `inky/`. Use letters, numbers, underscores and hyphens for the stem.
   Only Dispatch opts into static Outlook buttons. Keep Go expressions out
   of Outlook conditional comments.
 
-After changing markup or styles, regenerate the checked-in HTML. Run
-`sh inky/build.sh` from the project root with
-[Inky v2.0.0-beta.11](https://github.com/foundation/inky/releases/tag/v2.0.0-beta.11)
-on PATH or set `INKY_BIN` to its absolute path. Alternatively, use Docker
-from the project root without installing Inky locally.
+### Build and run
 
-```sh
-docker build --target frontend-build -t skeleton-frontend .
-docker run --rm --network none --user "$(id -u):$(id -g)" \
-  -v "$PWD/templates/site/emails:/output" skeleton-frontend \
-  sh -ec 'cp /app/templates/site/emails/*.inky.html /output/'
-```
+Docker builds the theme tree automatically when you build the project
+image. The running application reads `/app/build/themes`. The logical
+template name stays `site/emails/contact.inky.html` across builds. Existing
+email documents keep their selection.
 
-Commit the source, styles and generated `templates/site/emails/receipt.inky.html`
-together. CI compares each generated file with its checked-in copy. Reload
-templates for a local source installation or rebuild and redeploy the image.
-To retire a template, reassign its email documents before removing the source,
-optional SCSS and generated file.
+For local development without Docker run `sh inky/build.sh` from the
+project root with [Inky v2.0.0-beta.11](https://github.com/foundation/inky/releases/tag/v2.0.0-beta.11)
+on PATH or set `INKY_BIN` to its absolute path. Set
+`TONKAGO_THEMES_DIR=./var/build/themes` in the environment of the local
+server. Rebuild after **any** template or email SCSS change, then reload
+templates or restart the local process. `var/build/themes` is disposable
+build output. Keep it outside public files and never edit it directly.
+
+Commit only the readable source and styles. CI builds the runtime tree
+before running the Studio preview test against it. No HTML generation
+runs for individual messages. TonkaGo fills the saved template with
+the current data at render time. To remove a template, reassign its email
+documents first, then remove its source and optional SCSS and rebuild.
 
 ## Add a second website
 

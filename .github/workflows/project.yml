@@ -19,12 +19,14 @@ jobs:
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version-file: go.mod
+      - name: Build runtime themes without modifying source templates
+        run: |
+          docker build --target frontend-build -t skeleton-frontend .
+          mkdir -p var/build
+          docker run --rm --network none skeleton-frontend tar -C /app/var/build -cf - themes | tar -xf - -C var/build
+          grep -Fq '<!-- email-styles -->' templates/site/emails/contact.inky.html
+          grep -Fq '<!-- email-styles -->' templates/site/emails/dispatch.inky.html
       - run: go test ./...
         env:
           TEST_DATABASE_URL: postgres://postgres:test@localhost:5432/postgres?sslmode=disable
-      - name: Verify compiled email templates
-        run: |
-          docker build --target frontend-build -t skeleton-frontend .
-          docker run --rm --network none -v "$PWD/templates/site/emails:/expected:ro" skeleton-frontend \
-            sh -ec 'for file in /app/templates/site/emails/*.inky.html; do cmp "$file" "/expected/$(basename "$file")"; done'
       - run: docker build .
