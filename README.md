@@ -136,6 +136,13 @@ keys, provide both DSNs through the private server environment and rebuild.
 Grant profile access in Roles before sending. The example is inactive.
 See [mail configuration](https://tonkago.github.io/TonkaGoDocs/Core/emails/#named-transports).
 
+### Limits and monitoring
+
+Compose restarts both containers after a reboot and limits the application to
+4 GB of memory and 512 processes. Set `TONKAGO_MEMORY_LIMIT`, `TONKAGO_CPU_LIMIT`
+(`0` = no limit) or `TONKAGO_PIDS_LIMIT` in `.env` to change it. Let an external
+monitor call `/readyz`: `/healthz` stays 200 when the database is missing.
+
 ### Container permissions
 
 The CMS runs as UID 10001 without Linux capabilities. The image filesystem is
