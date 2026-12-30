@@ -1,5 +1,7 @@
 
-## Unreleased
+## v1.0.0-rc.14
+
+Uses Core v1.0.0-rc.14 and Studio v1.0.0-rc.4.
 
 - `scripts/upgrade.sh` raises Core, bundles, Studio, Bricks and Go to matching versions, then updates the site. It needs no Go on the server.
 - `scripts/quickstart.sh --image` installs the finished image `ghcr.io/tonkago/tonkago`. Each version tag publishes it for amd64 and arm64.
