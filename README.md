@@ -138,7 +138,7 @@ See the [Core guide](https://github.com/TonkaGo/TonkaGoCore/blob/main/docs/bundl
 
 ## Optional SMTP profiles
 
-To enable profile selection with Core beta.4, copy
+To enable profile selection, copy
 `config/mailer.example.yaml` to `config/mailer.yaml`. Adapt the site
 keys, provide both DSNs through the private server environment and rebuild.
 Grant profile access in Roles before sending. The example is inactive.
