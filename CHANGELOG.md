@@ -1,4 +1,13 @@
 
+## Unreleased
+
+- The project builds on `ghcr.io/tonkago/core`. The Studio is no longer built on your server.
+- Bricks are no longer downloaded during the build. They belong to the project, in `bricks/`.
+- `scripts/upgrade.sh` keeps the Core image and `go.mod` together. It works without `scripts/version.sh`.
+- Removed: `quickstart.sh --image` and the image `ghcr.io/tonkago/tonkago`.
+
+An existing project keeps working. To change it over, take the last part of the `Dockerfile` and copy the bricks you use to `bricks/` first, otherwise their content disappears from the pages.
+
 ## v1.0.0-rc.14
 
 Uses Core v1.0.0-rc.14 and Studio v1.0.0-rc.4.
