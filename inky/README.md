@@ -1,4 +1,8 @@
-# Dispatch email
+# Email templates
+
+Docker compiles every HTML source in this directory. Contact uses the shared styles and `frontend/default/emails/contact.scss`. See [the build and contact form guide](../docs/frontend.md#build-email-templates).
+
+## Dispatch
 
 Create an email in Studio, select **Foundation Inky - Dispatch**, save and edit the headline, story, team update and tip. Set the subject for the title and hidden preview text. The unsubscribe link appears when the sending application supplies Data.UnsubscribeURL. Replace the example.org button URL before real delivery.
 

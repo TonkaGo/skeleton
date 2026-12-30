@@ -1,13 +1,13 @@
 # Vite and SCSS
 
 Use `frontend/default` for the fallback theme. Keep layout markup in
-`templates/site` and edit styles in these three files.
+`templates/site` and edit styles in these files.
 
 | Source | Vite manifest key | Used by |
 | --- | --- | --- |
 | `template.scss` | `default/main.js` | Public pages and Studio previews |
 | `editables.scss` | `default/editables.js` | Studio editing iframe only |
-| `email.scss` | `default/email.scss` | Dispatch at build time |
+| `email.scss` | `default/email.scss` | Shared by Contact and Dispatch |
 
 The JavaScript entries import their matching SCSS files. Keep the following
 calls in the layout head. The second call skips the brick styles already
@@ -39,14 +39,7 @@ The server reads the `static` subdirectory of its configured data directory.
 To build without installing, run `bun run --bun build:layout` in
 `frontend` after `bun install --frozen-lockfile`.
 
-## Build Dispatch
+## Build emails
 
-Edit `inky/dispatch.html` and `frontend/default/email.scss`. Keep the
-`<!-- email-styles -->` marker in the head. Run `sh inky/build.sh` with
-Foundation Inky v2.0.0-beta.11 on PATH or set `INKY_BIN` to its absolute path.
-The script builds Vite entries, reads the CSS filename from
-`frontend/dist/.vite/manifest.json` and passes the HTML with CSS to Inky.
-Commit the compiled `templates/site/emails/dispatch.inky.html` with the
-sources. Rebuild the image to deploy. Email clients receive inline styles
-and media queries without loading your Vite assets. Docker and the running
-CMS use the compiled template without invoking Inky.
+Use `bun run --bun build:email` with Inky on PATH or build the Docker image.
+See [email sources, SCSS, form values and Docker commands](../docs/frontend.md#build-email-templates).
