@@ -1,6 +1,7 @@
 services:
   postgres:
     image: postgres:16-bookworm
+    restart: unless-stopped
     environment:
       POSTGRES_DB: tonkago
       POSTGRES_USER: tonkago
@@ -17,6 +18,11 @@ services:
   tonkago:
     # Only runtime data and scratch space are writable.
     read_only: true
+    # A runaway job must not take the whole host. /tmp counts as memory.
+    # Four 108 megapixel images at once need 2.6 GB. Change the values in .env.
+    mem_limit: ${TONKAGO_MEMORY_LIMIT:-4g}
+    cpus: ${TONKAGO_CPU_LIMIT:-0}
+    pids_limit: ${TONKAGO_PIDS_LIMIT:-512}
     cap_drop: [ALL]
     security_opt:
       - no-new-privileges:true

@@ -69,7 +69,7 @@ shows the value with `{{ .Controller.title }}`.
 **Bricks** are pinned in Docker. Add `COPY bricks/ ./bricks/` after the
 standard brick step for project extensions.
 
-**Bundles** are optional. Run `go get github.com/TonkaGo/TonkaGoNewsletter@v1.0.0-rc.1`,
+**Bundles** are optional. Run `go get github.com/TonkaGo/TonkaGoNewsletter@v1.0.0-rc.2`,
 register the bundle in `cmd/tonkago/main.go` and run `go mod tidy`.
 Review its configuration, permissions and migrations before starting.
 
@@ -135,6 +135,13 @@ To enable profile selection with Core beta.4, copy
 keys, provide both DSNs through the private server environment and rebuild.
 Grant profile access in Roles before sending. The example is inactive.
 See [mail configuration](https://tonkago.github.io/TonkaGoDocs/Core/emails/#named-transports).
+
+### Limits and monitoring
+
+Compose restarts both containers after a reboot and limits the application to
+4 GB of memory and 512 processes. Set `TONKAGO_MEMORY_LIMIT`, `TONKAGO_CPU_LIMIT`
+(`0` = no limit) or `TONKAGO_PIDS_LIMIT` in `.env` to change it. Let an external
+monitor call `/readyz`: `/healthz` stays 200 when the database is missing.
 
 ### Container permissions
 
