@@ -1,5 +1,7 @@
 
-## Unreleased
+## v1.0.0-rc.15
+
+Uses Core v1.0.0-rc.15 and Studio v1.0.0-rc.6.
 
 - The project builds on the packages `ghcr.io/tonkago/core` and `ghcr.io/tonkago/studio`. The Studio is no longer built on your server.
 - Bricks are no longer downloaded during the build. They belong to the project, in `bricks/`.
