@@ -1,4 +1,11 @@
 
+## Unreleased
+
+- `scripts/upgrade.sh` raises Core, bundles, Studio, Bricks and Go to matching versions, then updates the site. It needs no Go on the server.
+- `scripts/quickstart.sh --image` installs the finished image `ghcr.io/tonkago/tonkago`. Each version tag publishes it for amd64 and arm64.
+
+To use the command in an existing project, copy `scripts/upgrade.sh` and `scripts/version.sh`.
+
 ## v1.0.0-rc.9
 
 Uses Core v1.0.0-rc.9 with the matching Studio. Postgres starts again after a reboot. The application is limited to 4 GB of memory and 512 processes, adjustable in `.env`. Update with `scripts/update.sh`.

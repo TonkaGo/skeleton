@@ -3,17 +3,21 @@
 # Writes a generated .env,
 # builds the images and starts the stack, then creates the
 # first admin user. Idempotent: re-running reuses what exists.
-# Usage: bash scripts/quickstart.sh [--dry-run]
+# Usage: bash scripts/quickstart.sh [--image] [--dry-run]
+#        --image runs the published image instead of building this folder.
 # Env:   ADMIN_USER (default admin), ADMIN_PASSWORD (else generated).
 set -euo pipefail
 
 DRY_RUN=0
+IMAGE=0
 ADMIN_USER="${ADMIN_USER:-admin}"
 for arg in "$@"; do
   case "$arg" in
     --dry-run) DRY_RUN=1 ;;
+    --image) IMAGE=1 ;;
     --help|-h)
-      echo "Usage: quickstart.sh [--dry-run]"
+      echo "Usage: quickstart.sh [--image] [--dry-run]"
+      echo "  --image  run the published image instead of building this folder"
       echo "Env: ADMIN_USER, ADMIN_PASSWORD (else generated and printed once)"
       exit 0
       ;;
@@ -23,7 +27,8 @@ done
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKELETON_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-ROOT_DIR="$(cd "$SKELETON_DIR/.." && pwd)"
+cd "$SKELETON_DIR"
+. scripts/version.sh
 COMPOSE_FILE="$SKELETON_DIR/docker-compose.yml"
 PORT="${TONKAGO_PORT:-8080}"
 if [[ -f "$SKELETON_DIR/.env" && -z "${TONKAGO_PORT:-}" ]]; then
@@ -41,7 +46,7 @@ run() {
   fi
 }
 
-step "TonkaGo quickstart in $ROOT_DIR"
+step "TonkaGo quickstart in $SKELETON_DIR"
 
 if [ "$DRY_RUN" = "0" ]; then
   command -v docker >/dev/null 2>&1 || { echo "ERROR: docker is not installed (https://docs.docker.com/engine/install/)" >&2; exit 1; }
@@ -55,7 +60,14 @@ if [ "$DRY_RUN" = "1" ]; then
   echo "  [dry-run] would create .env with generated secrets"
 elif [ -f "$SKELETON_DIR/.env" ]; then
   echo "  .env exists, keeping it"
+  if [ "$IMAGE" = "1" ] && ! uses_image; then
+    echo "ERROR: this installation builds its own image. Use --image only for a new one." >&2; exit 1
+  fi
 else
+  VERSION=""
+  if [ "$IMAGE" = "1" ]; then
+    VERSION=$(newest_version skeleton) || { echo "ERROR: the version list on GitHub is not available" >&2; exit 1; }
+  fi
   SESSION_SECRET=$(openssl rand -hex 32)
   POSTGRES_PASSWORD=$(openssl rand -hex 16)
   # The file holds the session secret and the DB password: owner only.
@@ -70,12 +82,22 @@ TONKAGO_PORT=$PORT
 TONKAGO_COOKIE_SECURE=false
 TONKAGO_PUBLIC_SCHEME=http
 EOF
+  if [ -n "$VERSION" ]; then
+    cat >> "$SKELETON_DIR/.env" <<EOF
+# Published image. "bash scripts/upgrade.sh" raises the version.
+COMPOSE_FILE=docker-compose.yml:docker-compose.image.yml
+TONKAGO_VERSION=$VERSION
+EOF
+  fi
   echo "  .env written (generated secrets)"
 fi
 
-step "Building images and starting the stack"
-cd "$SKELETON_DIR"
-run docker compose build tonkago
+step "Preparing the image and starting the stack"
+if uses_image || { [ "$DRY_RUN" = "1" ] && [ "$IMAGE" = "1" ]; }; then
+  run docker compose pull tonkago
+else
+  run docker compose build tonkago
+fi
 run docker compose up -d --wait postgres
 run bash scripts/database.sh
 run docker compose up -d --no-deps tonkago
