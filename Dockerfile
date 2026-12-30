@@ -25,10 +25,11 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/tonkago ./cmd/tonkago
 
-# Core brings the Studio and the programs for images and videos.
-# scripts/upgrade.sh keeps this version and go.mod together.
+# The Core image brings the programs for images and videos.
+# scripts/upgrade.sh sets both versions from go.mod.
 FROM ghcr.io/tonkago/core:v1.0.0-rc.15
 WORKDIR /app
+COPY --from=ghcr.io/tonkago/studio:v1.0.0-rc.6 /dist ./admin-dist
 COPY --from=builder /out/tonkago /app/tonkago
 COPY --from=frontend-build /app/frontend/dist /app/frontend-dist
 COPY scripts/install-layout.sh scripts/entrypoint.sh /app/

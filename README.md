@@ -35,8 +35,8 @@ Use `ADMIN_USER`, `ADMIN_EMAIL` and `TONKAGO_PORT` for the initial installation.
 Open http://localhost:8080/admin and create a document using the default
 template. Use `docker compose up -d` for later starts. Use distinct project
 directories and ports for separate sites. Configure HTTPS and secure cookies
-before public use. The project builds on the image `ghcr.io/tonkago/core`, which
-brings the Studio. Editors need bricks to fill a page: [choose yours](bricks/README.md).
+before public use. The project builds on the images `ghcr.io/tonkago/core` and
+`ghcr.io/tonkago/studio`. Editors need bricks to fill a page: [choose yours](bricks/README.md).
 
 ## What is where
 
@@ -91,7 +91,9 @@ One command finds the newest version, asks you, makes a backup and updates the
 site:
 
 ```bash
-bash scripts/upgrade.sh
+bash scripts/upgrade.sh           # everything
+bash scripts/upgrade.sh studio    # only the Studio
+bash scripts/upgrade.sh forms     # only one bundle
 ```
 
 | Option | Effect |
@@ -100,11 +102,13 @@ bash scripts/upgrade.sh
 | `--prepare` | changes and builds the project without touching the running site |
 | `--yes` | does not ask |
 
-You need Docker and Git on the server, but no Go. The command raises Core and all
-TonkaGo bundles in `go.mod`, sets the matching Core image and Go version in the
-`Dockerfile`, builds the project and commits the three files. Your templates and
-bricks stay as they are. If something fails before the update starts, the old
-versions come back and the site keeps running.
+You need Docker and Git on the server, but no Go. Core, Studio and each bundle
+have their own version in `go.mod`. If a part needs a newer Core, the command
+raises it too and shows that before it asks. It then sets the images in the
+`Dockerfile`, builds the project, checks that all versions fit together and
+commits the three files. Your templates and bricks stay as they are. If
+something fails before the update starts, the old versions come back and the site
+keeps running.
 
 Read the [changelog](https://github.com/TonkaGo/TonkaGoCore/blob/main/CHANGELOG.md)
 first. In a project with your own Go code use `--prepare`, run

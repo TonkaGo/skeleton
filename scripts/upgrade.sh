@@ -5,18 +5,21 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-usage="Usage: bash scripts/upgrade.sh [--check | --prepare] [--yes]
+usage="Usage: bash scripts/upgrade.sh [part ...] [--check | --prepare] [--yes]
+  part       core, studio or a bundle such as forms; without a part everything
   --check    show the new versions, change nothing
   --prepare  change and build the project, but do not touch the running site
   --yes      do not ask"
 check=false prepare=false yes=false
+parts=()
 for arg in "$@"; do
   case $arg in
     --check) check=true ;;
     --prepare) prepare=true ;;
     --yes|-y) yes=true ;;
     --help|-h) echo "$usage"; exit 0 ;;
-    *) echo "$usage" >&2; exit 2 ;;
+    -*) echo "$usage" >&2; exit 2 ;;
+    *) parts+=("${arg,,}") ;;
   esac
 done
 for tool in docker git; do
@@ -59,20 +62,34 @@ image=$(sed -nE 's/^FROM .*(golang:[^ ]+).*/\1/p' Dockerfile | sed -n 1p)
 versions() {
   sed -nE 's#^(require)?[[:space:]]*github\.com/TonkaGo/([^ ]+) (v[^ ]+).*#\2 \3#p' "$1"
 }
-modules=$(versions go.mod | sed '/^TonkaGoStudio\/translations /d; s#^\([^ ]*\) .*#github.com/TonkaGo/\1@upgrade#')
-[[ -n $modules ]] || { echo "go.mod does not use TonkaGo." >&2; exit 1; }
+# The Studio is recorded through the module with its texts.
+module_of() {
+  case $1 in
+    core) echo TonkaGoCore ;;
+    studio) echo TonkaGoStudio/translations ;;
+    *) versions go.mod | cut -d' ' -f1 | grep -ixF "TonkaGo$1" ;;
+  esac
+}
+[[ -n $(versions go.mod) ]] || { echo "go.mod does not use TonkaGo." >&2; exit 1; }
+modules=()
+if [[ ${#parts[@]} == 0 ]]; then
+  while read -r name _; do modules+=("github.com/TonkaGo/$name@upgrade"); done < <(versions go.mod)
+else
+  for part in "${parts[@]}"; do
+    name=$(module_of "$part") || { echo "This project has no bundle \"$part\"." >&2; exit 2; }
+    modules+=("github.com/TonkaGo/$name@upgrade")
+  done
+fi
 echo "Looking for new versions ..."
-# shellcheck disable=SC2086
 docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e GOTOOLCHAIN=auto -e GOWORK=off -e GOFLAGS=-mod=mod \
-  -v "$PWD:/project" -w /project "$image" sh -c 'go get "$@" && go mod tidy' sh $modules >"$saved/log" 2>&1 ||
+  -v "$PWD:/project" -w /project "$image" sh -c 'go get "$@" && go mod tidy' sh "${modules[@]}" >"$saved/log" 2>&1 ||
   { cat "$saved/log" >&2; exit 1; }
 
 core=$(versions go.mod | sed -n 's#^TonkaGoCore ##p')
-sed -i -E "s#(ghcr\.io/tonkago/core:)[^ ]+#\1$core#" Dockerfile
-# Projects that still build the Studio themselves: Core names the matching
-# version through the translations module. Docker builds from the commit.
+studio=$(versions go.mod | sed -n 's#^TonkaGoStudio/translations ##p')
+sed -i -E "s#(ghcr\.io/tonkago/core:)[^ ]+#\1$core#; s#(ghcr\.io/tonkago/studio:)[^ ]+#\1$studio#" Dockerfile
+# Projects that still build the Studio themselves use its commit.
 if grep -q '/TonkaGoStudio\.git#' Dockerfile; then
-  studio=$(versions go.mod | sed -n 's#^TonkaGoStudio/translations ##p')
   sha=$(git ls-remote https://github.com/TonkaGo/TonkaGoStudio "refs/tags/$studio" "refs/tags/$studio^{}" |
     sed -n '$s/[[:space:]].*//p')
   [[ $sha =~ ^[0-9a-f]{40}$ ]] || { echo "Studio has no version $studio." >&2; exit 1; }
@@ -82,21 +99,26 @@ go=$(sed -nE 's/^go ([0-9.]+)$/\1/p' go.mod)
 sed -i -E "s/(golang:)[0-9.]+/\1$go/" Dockerfile
 
 if cmp -s go.mod "$saved/go.mod" && cmp -s Dockerfile "$saved/Dockerfile"; then
-  echo "This project uses the newest versions."
+  echo "Nothing to update."
   exit 0
 fi
 versions "$saved/go.mod" | sort >"$saved/old"
 versions go.mod | sort >"$saved/new"
 join -a 2 -e new -o 0,1.2,2.2 "$saved/old" "$saved/new" |
   while read -r name old new; do if [[ $old != "$new" ]]; then echo "  ${name%/translations} $old -> $new"; fi; done
-cmp -s Dockerfile "$saved/Dockerfile" || echo "  Dockerfile: matching Core image, Studio and Go"
+cmp -s Dockerfile "$saved/Dockerfile" || echo "  Dockerfile: matching images"
 echo "Changes: https://github.com/TonkaGo/TonkaGoCore/blob/main/CHANGELOG.md"
 if $check; then exit 0; fi
 if $prepare; then question="Change and build the project now?"; else question="Build, back up and update the site now?"; fi
 confirm "$question" || exit 1
 
 # Build before anything else changes. update.sh reuses the result.
-docker build .
+docker build --iidfile "$saved/image" .
+# The parts name the lowest versions they need of each other.
+options=(--rm --network none)
+if [[ -f .env ]]; then options+=(--env-file .env); fi
+docker run "${options[@]}" "$(cat "$saved/image")" version --check ||
+  { echo "These versions do not fit together. Nothing was changed." >&2; exit 1; }
 keep=true
 if git rev-parse --git-dir >/dev/null 2>&1; then
   git commit -q -m "Update TonkaGo" -- go.mod go.sum Dockerfile ||
