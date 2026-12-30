@@ -30,7 +30,9 @@ bash scripts/quickstart.sh
 ```
 
 The script generates private secrets in `.env`, builds this checkout and
-starts the project on loopback. Save the generated password immediately.
+starts the project on loopback. Add `--image` if you do not plan to write Go
+code: the server then [runs the finished image](#run-the-finished-image) and
+builds nothing. Save the generated password immediately.
 Use `ADMIN_USER`, `ADMIN_EMAIL` and `TONKAGO_PORT` for the initial installation.
 Open http://localhost:8080/admin and create a document using the default
 template. Use `docker compose up -d` for later starts. Use distinct project
@@ -48,7 +50,7 @@ Core is a versioned Go dependency. No sibling repository is required.
 | `templates/site/` | layout and page templates, see [README](templates/site/README.md) |
 | `frontend/` | Separate SCSS for templates, editables and emails with Vite, see [README](frontend/README.md) |
 | `config/` | your own configuration files, for example workflows (`TONKAGO_WORKFLOWS_FILE`) |
-| `scripts/` | installation, update, frontend build |
+| `scripts/` | installation, upgrade, update, frontend build |
 
 A new project starts with one layout and one default page. No sample
 controllers, customer data, cron jobs or bundles are registered. Keep
@@ -84,30 +86,64 @@ standard brick step for project extensions.
 register the bundle in `cmd/tonkago/main.go` and run `go mod tidy`.
 Review its configuration, permissions and migrations before starting.
 
+## Run the finished image
+
+`bash scripts/quickstart.sh --image` installs TonkaGo from
+`ghcr.io/tonkago/tonkago`. The image contains Core, Studio and the standard
+bricks.
+
+- Change the pages in `templates/site/documents/`, `layout.html` and
+  `maintenance.html`, then run `docker compose restart tonkago`.
+- Bundles, controllers, own bricks, styles and e-mail templates are part of the
+  image. If you need them, install without `--image` and build your own project.
+
+`.env` holds the choice in `COMPOSE_FILE` and the installed version in
+`TONKAGO_VERSION`.
+
 ## Upgrade
 
-Keep this project under its own version control. Back up the database and
-uploads separately. Review the release notes, update the Go module versions
-and pinned Studio and Bricks revisions together, and run `GOWORK=off go test ./...`.
-Use `bash scripts/update.sh --dry-run` then `bash scripts/update.sh`. The script
-backs up PostgreSQL and builds your current checkout. It preserves project
-templates, controllers and local configuration. For rollback restore the
-previous revision, database and matching files together.
+One command finds the newest version, asks you, makes a backup and updates the
+site:
 
-## Updating a running site
+```bash
+bash scripts/upgrade.sh
+```
 
-Review and fast-forward your own project branch (`git pull --ff-only`).
-The command `bash scripts/update.sh --dry-run` checks the plan. Run
-`bash scripts/update.sh` on a single Compose host with Bash, flock, Docker
-Compose, tar and sha256sum. The script builds before maintenance, stops
-the app, shows the [maintenance page](#maintenance-page) in its place, saves a PostgreSQL dump and `/data`, runs migrations, adds missing
-translations and verifies readiness. The backup directory is private.
-Keep a separate copy of secrets and the previously deployed project revision.
-Coordinate other writers separately. For a migration failure keep the app
-offline, inspect logs, verify `sha256sum -c SHA256SUMS` inside the backup,
-and restore the matching database, files and previous release together
-in isolation before switching back. Do not rerun non-idempotent external
-operations. Rotate backups according to your storage policy.
+| Option | Effect |
+|---|---|
+| `--check` | shows the new versions and changes nothing |
+| `--prepare` | changes and builds your own project without touching the running site |
+| `--yes` | does not ask |
+
+You need Docker and Git on the server, but no Go. With the finished image the
+command raises `TONKAGO_VERSION`. In your own project it raises Core and all
+TonkaGo bundles in `go.mod`, sets the matching Studio, Bricks and Go version in
+the `Dockerfile`, builds the image and commits the three files. If something
+fails before the update starts, the old versions come back and the site keeps
+running.
+
+Read the [changelog](https://github.com/TonkaGo/TonkaGoCore/blob/main/CHANGELOG.md)
+first. In a project with your own Go code use `--prepare`, run
+`GOWORK=off go test ./...` and deploy after that.
+
+## Deploy your own changes
+
+After you changed templates or code, `bash scripts/update.sh` puts the current
+checkout online. `upgrade.sh` uses the same script. It
+
+1. builds or downloads the image while the site is running,
+2. shows the [maintenance page](#maintenance-page) and stops the application,
+3. saves the database and `/data` in `backups/`,
+4. runs migrations, adds missing translations, starts and checks the site.
+
+`--dry-run` only shows the plan. The script needs a single Compose host with
+Bash, flock, Docker Compose, tar and sha256sum. Keep a separate copy of `.env`
+and delete old backups yourself.
+
+If a migration fails, the site stays offline. Look at the logs, check
+`sha256sum -c SHA256SUMS` in the backup folder, then restore the database, the
+files and the previous version together. The files `checkout` and `image` in the
+backup name that version.
 
 ## Maintenance page
 
