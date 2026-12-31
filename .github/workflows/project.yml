@@ -30,4 +30,4 @@ jobs:
         env:
           TEST_DATABASE_URL: postgres://postgres:test@localhost:5432/postgres?sslmode=disable
       - run: docker build .
-      - run: shellcheck scripts/upgrade.sh scripts/backup-size.sh
+      - run: shellcheck scripts/*.sh

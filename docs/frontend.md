@@ -91,18 +91,22 @@ Static files can be requested directly. Never store credentials in them.
 
 Run `docker compose up -d --build --no-deps tonkago` after changes on an
 installed project. Docker builds the frontend with Bun and the checked-in
-lockfile. At server startup the runtime user copies the files from the
+lockfile. When it starts, the server copies the files from the
 image to the data volume and switches `static/manifest.json` last.
 Old hashed files stay available for cached pages. Refresh any generated
 HTML after deployment. Prune stale hashes only once old pages have expired.
 
-For a local server, run `sh scripts/build-layout.sh` from the project root
-with Bun or Node 22.12+ and npm. This installs public assets into `var/static`.
+For a local server, build in the folder `frontend` with Bun, or with npm and
+Node 22.12+:
+
+```bash
+bun install --frozen-lockfile
+bun run build:layout
+```
+
+Set `TONKAGO_FRONTEND_DIST_DIR=./frontend/dist` as in `.env.example` and restart
+the server. It copies the build to `static` in its data directory.
 Build the private themes separately as described below.
-Set `TONKAGO_STATIC_DIR` for the script if your data directory differs.
-The server reads the `static` subdirectory of its configured data directory.
-To build without installing, run `bun run --bun build:layout` in
-`frontend` after `bun install --frozen-lockfile`.
 
 ## Build email templates
 
@@ -153,8 +157,8 @@ image. The running application reads `/app/build/themes`. The logical
 template name stays `site/emails/contact.inky.html` across builds. Existing
 email documents keep their selection.
 
-For local development without Docker run `sh scripts/build-email.sh` from the
-project root with [Inky v2.0.0-beta.11](https://github.com/foundation/inky/releases/tag/v2.0.0-beta.11)
+For local development without Docker run `bun run build:email` in the folder
+`frontend` with [Inky v2.0.0-beta.11](https://github.com/foundation/inky/releases/tag/v2.0.0-beta.11)
 on PATH or set `INKY_BIN` to its absolute path. Set
 `TONKAGO_THEMES_DIR=./var/build/themes` in the environment of the local
 server. Rebuild after **any** template or email SCSS change, then reload

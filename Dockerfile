@@ -26,19 +26,17 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/tonkago ./cmd/tonkago
 
 # The Core image brings the programs for images and videos.
-# scripts/upgrade.sh sets both versions from go.mod.
+# "tonkago update" sets both versions from go.mod.
 FROM ghcr.io/tonkago/core:2026.12.3
 WORKDIR /app
 COPY --from=ghcr.io/tonkago/studio:2026.12.1 /dist ./admin-dist
 COPY --from=builder /out/tonkago /app/tonkago
 COPY --from=frontend-build /app/frontend/dist /app/frontend-dist
-COPY scripts/install-layout.sh scripts/entrypoint.sh /app/
 COPY --from=frontend-build /app/var/build/themes/ ./build/themes/
 COPY config ./config
 COPY bricks/ ./bricks/
 
-ENV TONKAGO_BRICKS_DIR=/app/bricks \
+# The server copies the frontend to /data/static when it starts.
+ENV TONKAGO_FRONTEND_DIST_DIR=/app/frontend-dist \
+    TONKAGO_BRICKS_DIR=/app/bricks \
     TONKAGO_THEMES_DIR=/app/build/themes
-
-ENTRYPOINT ["/bin/sh", "/app/entrypoint.sh"]
-CMD ["serve"]

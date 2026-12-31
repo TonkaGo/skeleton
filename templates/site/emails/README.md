@@ -6,7 +6,7 @@ Edit the short Inky files in this folder. Docker builds the private theme tree i
 
 Create an email in Studio, select **Foundation Inky - Dispatch**, save and edit the headline, story, team update and tip. Set the subject for the title and hidden preview text. The unsubscribe link appears when the sending application supplies Data.UnsubscribeURL. Replace the example.org button URL before real delivery.
 
-Edit `templates/site/emails/dispatch.inky.html` and `frontend/default/email.scss` (see [frontend build](../../../frontend/README.md)) and run `sh scripts/build-email.sh` from the project root with [Foundation Inky v2.0.0-beta.11](https://github.com/foundation/inky/releases/tag/v2.0.0-beta.11) on PATH or set INKY_BIN to its absolute path. Reload templates in Studio or restart. Commit only the sources. Set `TONKAGO_THEMES_DIR=./var/build/themes` for local runs.
+Edit `templates/site/emails/dispatch.inky.html` and `frontend/default/email.scss` (see [frontend build](../../../frontend/README.md)) and run `bun run build:email` in the folder `frontend` with [Foundation Inky v2.0.0-beta.11](https://github.com/foundation/inky/releases/tag/v2.0.0-beta.11) on PATH or set INKY_BIN to its absolute path. Reload templates in Studio or restart. Commit only the sources. Set `TONKAGO_THEMES_DIR=./var/build/themes` for local runs.
 
 The build inlines CSS and creates responsive columns and static Outlook fallbacks. Keep the button label and URL static for VML. Inky may warn about rounded corners in Outlook. Test your target mail clients before sending a campaign.
 

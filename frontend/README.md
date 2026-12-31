@@ -27,17 +27,15 @@ Static files can be requested directly. Never store credentials in them.
 
 Run `docker compose up -d --build --no-deps tonkago` after changes on an
 installed project. Docker builds the frontend with Bun and the checked-in
-lockfile. At server startup the runtime user copies the files from the
+lockfile. When it starts, the server copies the files from the
 image to the data volume and switches `static/manifest.json` last.
 Old hashed files stay available for cached pages. Refresh any generated
 HTML after deployment. Prune stale hashes only once old pages have expired.
 
-For a local server, run `sh scripts/build-layout.sh` from the project root
-with Bun or Node 22.12+ and npm. The script installs into `var/static`.
-Set `TONKAGO_STATIC_DIR` for the script if your data directory differs.
-The server reads the `static` subdirectory of its configured data directory.
-To build without installing, run `bun run --bun build:layout` in
-`frontend` after `bun install --frozen-lockfile`.
+For a local server, run `bun install --frozen-lockfile` and
+`bun run build:layout` in this folder, or use npm and Node 22.12+. Set
+`TONKAGO_FRONTEND_DIST_DIR=./frontend/dist` as in `.env.example` and restart the
+server. It copies the build to `static` in its data directory.
 
 ## Build emails
 

@@ -1,4 +1,16 @@
 
+## Unreleased
+
+Needs the next Core.
+
+- `scripts/` holds only three files: `quickstart.sh`, `update.sh` and `database.sh`.
+- `tonkago update` replaces `scripts/upgrade.sh`, with the same options.
+- The server installs the frontend when it starts. `entrypoint.sh` and `install-layout.sh` are gone.
+- Build the frontend with `bun run build:layout` or `bun run build:email` in `frontend/`.
+- `scripts/update.sh --measure-backups` replaces `backup-size.sh`.
+
+Existing projects can stay as they are. To follow, raise Core first. Then take over the `Dockerfile` and `scripts/` together.
+
 ## 2026.12.3
 
 Uses Core 2026.12.3 and Studio 2026.12.1. Administrators see available updates and the size of the backups on the dashboard.
