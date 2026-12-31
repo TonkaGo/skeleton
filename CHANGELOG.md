@@ -1,4 +1,8 @@
 
+## Unreleased
+
+- `scripts/update.sh` tells the dashboard how large the backups are (`scripts/backup-size.sh`). The application gets only the size, never the backups. The dashboard shows it with the next Core and Studio.
+
 ## 2026.12.2
 
 Uses Core 2026.12.2 and Studio 2026.12.0.

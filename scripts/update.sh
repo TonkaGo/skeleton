@@ -68,4 +68,5 @@ ready() {
 }
 ready
 trap - ERR
+bash scripts/backup-size.sh || echo "The dashboard shows no new size of the backups. The update itself is complete." >&2
 echo "Update complete. Keep the private backup in $backup."

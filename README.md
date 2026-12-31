@@ -133,7 +133,9 @@ checkout online. `upgrade.sh` uses the same script. It
 
 `--dry-run` only shows the plan. The script needs a single Compose host with
 Bash, flock, Docker Compose, tar and sha256sum. Keep a separate copy of `.env`
-and delete old backups yourself.
+and delete old backups yourself. The dashboard shows administrators how large they
+are. Run `bash scripts/backup-size.sh` after you deleted some. The application itself
+cannot read the backups.
 
 If a migration fails, the site stays offline. Look at the logs, check
 `sha256sum -c SHA256SUMS` in the backup folder, then restore the database, the
