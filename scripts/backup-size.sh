@@ -8,7 +8,7 @@ kilobytes=0
 count=0
 if [[ -d backups ]]; then
   kilobytes=$(du -sk backups | cut -f1)
-  count=$(find backups -mindepth 1 -maxdepth 1 -type d | wc -l)
+  count=$(find backups -mindepth 1 -maxdepth 1 \( -type d -o -name '*.dump' \) | wc -l)
 fi
 printf '{"bytes":%d,"count":%d,"measured_at":"%s"}\n' "$((kilobytes * 1024))" "$count" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" |
   docker compose exec -T tonkago sh -c 'umask 077; cat >/data/backups.json.tmp && mv /data/backups.json.tmp /data/backups.json'
