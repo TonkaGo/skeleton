@@ -13,3 +13,10 @@ config/local/*
 !config/local/.gitkeep
 
 cmd/tonkago/tonkago
+
+# Only what the server needs. Guides, tests and examples stay in Git.
+**/*.md
+**/*_test.go
+**/*.example.*
+docker-compose*.yml
+scripts

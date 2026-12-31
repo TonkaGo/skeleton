@@ -1,13 +1,17 @@
 
-## Unreleased
+## 2026.12.4
 
-Needs the next Core.
+Uses Core 2026.12.4 and Studio 2026.12.1. A new project starts with fewer files.
 
 - `scripts/` holds only three files: `quickstart.sh`, `update.sh` and `database.sh`.
 - `tonkago update` replaces `scripts/upgrade.sh`, with the same options.
 - The server installs the frontend when it starts. `entrypoint.sh` and `install-layout.sh` are gone.
 - Build the frontend with `bun run build:layout` or `bun run build:email` in `frontend/`.
 - `scripts/update.sh --measure-backups` replaces `backup-size.sh`.
+- `docs/` is gone. The guide is [online](https://docs.tonkago.com/Core/frontend/) with all others.
+- The rules for contributions are in the Core repository.
+- The image starts even when the checkout has private file permissions (`umask 077`). Before, the server could not read its own files.
+- Guides, tests and examples no longer reach the server.
 
 Existing projects can stay as they are. To follow, raise Core first. Then take over the `Dockerfile` and `scripts/` together.
 
