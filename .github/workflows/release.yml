@@ -1,0 +1,11 @@
+name: Release
+on:
+  push:
+    tags: ["20*"]
+permissions:
+  contents: read
+jobs:
+  release:
+    permissions:
+      contents: write
+    uses: TonkaGo/.github/.github/workflows/release.yml@9747a51882db8c51d133ef4a9ecbcbc6974fd51e

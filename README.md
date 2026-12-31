@@ -30,15 +30,13 @@ bash scripts/quickstart.sh
 ```
 
 The script generates private secrets in `.env`, builds this checkout and
-starts the project on loopback. Add `--image` if you do not plan to write Go
-code: the server then [runs the finished image](#run-the-finished-image) and
-builds nothing. Save the generated password immediately.
+starts the project on loopback. Save the generated password immediately.
 Use `ADMIN_USER`, `ADMIN_EMAIL` and `TONKAGO_PORT` for the initial installation.
 Open http://localhost:8080/admin and create a document using the default
 template. Use `docker compose up -d` for later starts. Use distinct project
 directories and ports for separate sites. Configure HTTPS and secure cookies
-before public use. The Docker build pins Studio and Bricks by commit.
-Core is a versioned Go dependency. No sibling repository is required.
+before public use. The project builds on the images `ghcr.io/tonkago/core` and
+`ghcr.io/tonkago/studio`. Editors need bricks to fill a page: [choose yours](bricks/README.md).
 
 ## What is where
 
@@ -47,6 +45,7 @@ Core is a versioned Go dependency. No sibling repository is required.
 | `cmd/tonkago/main.go` | entry point: controllers, template functions, cron jobs, bundles |
 | `controllers/` | page logic, see [controllers/README.md](controllers/README.md) |
 | `helpers/` | optional directory for your own template functions |
+| `bricks/` | content blocks for editors, see [README](bricks/README.md) |
 | `templates/site/` | layout and page templates, see [README](templates/site/README.md) |
 | `frontend/` | Separate SCSS for templates, editables and emails with Vite, see [README](frontend/README.md) |
 | `config/` | your own configuration files, for example workflows (`TONKAGO_WORKFLOWS_FILE`) |
@@ -79,26 +78,12 @@ Add `controllers.News{}` to `tonkago.WithActions(…)` in `main.go`. The page us
 the template `templates/site/documents/list.html`, named after the method, and
 shows the value with `{{ .Controller.title }}`.
 
-**Bricks** are pinned in Docker. Add `COPY bricks/ ./bricks/` after the
-standard brick step for project extensions.
+**Bricks** are the content blocks for editors. They belong to your project, in
+[`bricks/`](bricks/README.md). Copy the ready-made ones or write your own.
 
-**Bundles** are optional. Run `go get github.com/TonkaGo/TonkaGoNewsletter@v1.0.0-rc.2`,
+**Bundles** are optional. Run `go get github.com/TonkaGo/TonkaGoNewsletter@v1.202612.0`,
 register the bundle in `cmd/tonkago/main.go` and run `go mod tidy`.
 Review its configuration, permissions and migrations before starting.
-
-## Run the finished image
-
-`bash scripts/quickstart.sh --image` installs TonkaGo from
-`ghcr.io/tonkago/tonkago`. The image contains Core, Studio and the standard
-bricks.
-
-- Change the pages in `templates/site/documents/`, `layout.html` and
-  `maintenance.html`, then run `docker compose restart tonkago`.
-- Bundles, controllers, own bricks, styles and e-mail templates are part of the
-  image. If you need them, install without `--image` and build your own project.
-
-`.env` holds the choice in `COMPOSE_FILE` and the installed version in
-`TONKAGO_VERSION`.
 
 ## Upgrade
 
@@ -106,21 +91,25 @@ One command finds the newest version, asks you, makes a backup and updates the
 site:
 
 ```bash
-bash scripts/upgrade.sh
+bash scripts/upgrade.sh           # everything
+bash scripts/upgrade.sh studio    # only the Studio
+bash scripts/upgrade.sh forms     # only one bundle
 ```
 
 | Option | Effect |
 |---|---|
 | `--check` | shows the new versions and changes nothing |
-| `--prepare` | changes and builds your own project without touching the running site |
+| `--prepare` | changes and builds the project without touching the running site |
 | `--yes` | does not ask |
 
-You need Docker and Git on the server, but no Go. With the finished image the
-command raises `TONKAGO_VERSION`. In your own project it raises Core and all
-TonkaGo bundles in `go.mod`, sets the matching Studio, Bricks and Go version in
-the `Dockerfile`, builds the image and commits the three files. If something
-fails before the update starts, the old versions come back and the site keeps
-running.
+You need Docker and Git on the server, but no Go. Core, Studio and each bundle
+have their own version in `go.mod`, where 2026.12.0 is written
+[as `v1.202612.0`](https://github.com/TonkaGo/TonkaGoCore/blob/main/docs/versions.md#versions-in-gomod). If a part needs a newer Core, the command
+raises it too and shows that before it asks. It then sets the images in the
+`Dockerfile`, builds the project, checks that all versions fit together and
+commits the three files. Your templates and bricks stay as they are. If
+something fails before the update starts, the old versions come back and the site
+keeps running.
 
 Read the [changelog](https://github.com/TonkaGo/TonkaGoCore/blob/main/CHANGELOG.md)
 first. In a project with your own Go code use `--prepare`, run
@@ -131,7 +120,7 @@ first. In a project with your own Go code use `--prepare`, run
 After you changed templates or code, `bash scripts/update.sh` puts the current
 checkout online. `upgrade.sh` uses the same script. It
 
-1. builds or downloads the image while the site is running,
+1. builds the image while the site is running,
 2. shows the [maintenance page](#maintenance-page) and stops the application,
 3. saves the database and `/data` in `backups/`,
 4. runs migrations, adds missing translations, starts and checks the site.

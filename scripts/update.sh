@@ -2,10 +2,9 @@
 # Run from an approved project checkout. All data stays local.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-. scripts/version.sh
 umask 077
 case "${1:-}" in
- --dry-run) echo "Plan: validate Compose, build or pull the image, show the maintenance page, pause app, back up files and database, migrate, install missing labels, restart, verify."
+ --dry-run) echo "Plan: validate Compose, build, show the maintenance page, pause app, back up files and database, migrate, install missing labels, restart, verify."
     if [[ -f .env ]];then docker compose config --quiet;fi
     exit 0 ;;
  --help|-h) echo "Usage: bash scripts/update.sh [--dry-run]"; exit 0 ;;
@@ -20,11 +19,11 @@ flock -n 9 || { echo "An update is already running." >&2;exit 1; }
 docker compose config --quiet
 app=$(docker compose ps -q tonkago)
 [[ -n "$app" ]] || { echo "Start the existing installation before updating." >&2;exit 1; }
-# Build or pull before taking the site offline. The running container retains the old image.
+# Build before taking the site offline. The running container retains the old image.
 backup=$(mktemp -d "backups/$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX")
 docker inspect --format '{{.Image}}' "$app" > "$backup/image"
 git rev-parse HEAD >"$backup/checkout" 2>/dev/null || echo unversioned >"$backup/checkout"
-if uses_image; then docker compose pull tonkago; else docker compose build tonkago; fi
+docker compose build tonkago
 # A small container shows the maintenance page on the same port while the
 # application is stopped. An update never fails because of it.
 page="$(docker inspect --format '{{ index .Config.Labels "com.docker.compose.project" }}' "$app")-maintenance"
