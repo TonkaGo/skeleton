@@ -62,6 +62,16 @@ image=$(sed -nE 's/^FROM .*(golang:[^ ]+).*/\1/p' Dockerfile | sed -n 1p)
 versions() {
   sed -nE 's#^(require)?[[:space:]]*github\.com/TonkaGo/([^ ]+) (v[^ ]+).*#\2 \3#p' "$1"
 }
+# others: the bundles of other authors, by import path.
+others() {
+  if [[ -f cmd/tonkago/bundles.go ]]; then
+    sed -nE 's#^\t[a-z0-9]+ "([^"]+)"$#\1#p' cmd/tonkago/bundles.go | grep -v '^github\.com/TonkaGo/' || true
+  fi
+}
+# version_of MODULE FILE: its version in go.mod.
+version_of() {
+  awk -v name="$1" '{ for (i = 1; i < NF; i++) if ($i == name) { print $(i + 1); exit } }' "$2"
+}
 # release: the version behind a Go tag, v1.202612.0 is 2026.12.0. Older tags stay.
 release() {
   sed -E 's/\bv1\.(20[0-9]{2})0?([1-9][0-9]?)\.([0-9])/\1.\2.\3/g'
@@ -78,8 +88,10 @@ module_of() {
 modules=()
 if [[ ${#parts[@]} == 0 ]]; then
   while read -r name _; do modules+=("github.com/TonkaGo/$name@upgrade"); done < <(versions go.mod)
+  while read -r name; do modules+=("$name@upgrade"); done < <(others)
 else
   for part in "${parts[@]}"; do
+    if name=$(others | grep -ixF "$part"); then modules+=("$name@upgrade"); continue; fi
     name=$(module_of "$part") || { echo "This project has no bundle \"$part\"." >&2; exit 2; }
     modules+=("github.com/TonkaGo/$name@upgrade")
   done
@@ -110,6 +122,12 @@ versions "$saved/go.mod" | release | sort >"$saved/old"
 versions go.mod | release | sort >"$saved/new"
 join -a 2 -e new -o 0,1.2,2.2 "$saved/old" "$saved/new" |
   while read -r name old new; do if [[ $old != "$new" ]]; then echo "  ${name%/translations} $old -> $new"; fi; done
+while read -r name; do
+  # The module can be a folder above the package.
+  while [[ $name == */* && -z $(version_of "$name" go.mod) ]]; do name=${name%/*}; done
+  old=$(version_of "$name" "$saved/go.mod") new=$(version_of "$name" go.mod)
+  if [[ $old != "$new" ]]; then echo "  $name $old -> $new"; fi
+done < <(others)
 cmp -s Dockerfile "$saved/Dockerfile" || echo "  Dockerfile: matching images"
 echo "Changes: https://github.com/TonkaGo/TonkaGoCore/blob/main/CHANGELOG.md"
 if $check; then exit 0; fi

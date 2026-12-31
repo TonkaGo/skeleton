@@ -9,7 +9,9 @@ import (
 )
 
 func main() {
-	if err := tonkago.Run(os.Args[1:], os.Stdout); err != nil {
+	// Add your own options next to the bundles:
+	// append(bundles(), tonkago.WithActions(controllers.News{}))...
+	if err := tonkago.Run(os.Args[1:], os.Stdout, bundles()...); err != nil {
 		if len(os.Args) > 1 && os.Args[1] == "serve" {
 			fmt.Fprintf(os.Stderr, "Server startup failed (%T). Check configuration and service availability.\n", err)
 		} else {
