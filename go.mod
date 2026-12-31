@@ -2,10 +2,10 @@ module github.com/TonkaGo/skeleton
 
 go 1.27.5
 
-require github.com/TonkaGo/TonkaGoCore v1.202612.2
+require github.com/TonkaGo/TonkaGoCore v1.202612.3
 
 require (
-	github.com/TonkaGo/TonkaGoStudio/translations v1.202612.0 // indirect
+	github.com/TonkaGo/TonkaGoStudio/translations v1.202612.1 // indirect
 	github.com/alexedwards/scs/pgxstore v0.0.0-20261119174900-ed2e92329119 // indirect
 	github.com/alexedwards/scs/v2 v2.9.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect

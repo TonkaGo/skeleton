@@ -1,4 +1,10 @@
 
+## 2026.12.3
+
+Uses Core 2026.12.3 and Studio 2026.12.1. Administrators see available updates and the size of the backups on the dashboard.
+
+- `scripts/update.sh` tells the dashboard how large the backups are (`scripts/backup-size.sh`). The application gets only the size, never the backups.
+
 ## 2026.12.2
 
 Uses Core 2026.12.2 and Studio 2026.12.0.
