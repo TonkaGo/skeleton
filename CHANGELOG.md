@@ -1,5 +1,7 @@
 
-## Unreleased
+## 2026.12.1
+
+Uses Core 2026.12.1 and Studio 2026.12.0.
 
 - `tonkago require shop` and `tonkago remove shop` add and remove bundles. They write `cmd/tonkago/bundles.go`; `main.go` passes it on. See the [command line tool](https://github.com/TonkaGo/TonkaGoCore/blob/main/docs/project-tool.md).
 - Bundles with their own tables work without further setup. Each gets its own schema and database login.
