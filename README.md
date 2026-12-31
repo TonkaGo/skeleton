@@ -44,7 +44,7 @@ before public use. The project builds on the images `ghcr.io/tonkago/core` and
 |---|---|
 | `cmd/tonkago/main.go` | entry point: controllers, template functions, cron jobs |
 | `controllers/` | page logic, see [controllers/README.md](controllers/README.md) |
-| `helpers/` | optional directory for your own template functions |
+| `helpers/` | your own template functions, see [README](helpers/README.md) |
 | `cmd/tonkago/bundles.go` | the installed bundles, written by `tonkago require` |
 | `bricks/` | content blocks for editors, see [README](bricks/README.md) |
 | `templates/site/` | layout and page templates, see [README](templates/site/README.md) |
@@ -63,6 +63,7 @@ the existing project files when upgrading an installed site.
 
 ```bash
 go mod edit -module github.com/mycompany/website
+sed -i 's#github.com/TonkaGo/skeleton/#github.com/mycompany/website/#' cmd/tonkago/main.go
 ```
 
 **A page with logic** can start in a new `controllers/news.go` file.
