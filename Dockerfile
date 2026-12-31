@@ -27,9 +27,9 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 
 # The Core image brings the programs for images and videos.
 # scripts/upgrade.sh sets both versions from go.mod.
-FROM ghcr.io/tonkago/core:2026.12.2
+FROM ghcr.io/tonkago/core:2026.12.3
 WORKDIR /app
-COPY --from=ghcr.io/tonkago/studio:2026.12.0 /dist ./admin-dist
+COPY --from=ghcr.io/tonkago/studio:2026.12.1 /dist ./admin-dist
 COPY --from=builder /out/tonkago /app/tonkago
 COPY --from=frontend-build /app/frontend/dist /app/frontend-dist
 COPY scripts/install-layout.sh scripts/entrypoint.sh /app/
