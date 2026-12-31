@@ -42,9 +42,10 @@ before public use. The project builds on the images `ghcr.io/tonkago/core` and
 
 | Path | Content |
 |---|---|
-| `cmd/tonkago/main.go` | entry point: controllers, template functions, cron jobs, bundles |
+| `cmd/tonkago/main.go` | entry point: controllers, template functions, cron jobs |
 | `controllers/` | page logic, see [controllers/README.md](controllers/README.md) |
 | `helpers/` | optional directory for your own template functions |
+| `cmd/tonkago/bundles.go` | the installed bundles, written by `tonkago require` |
 | `bricks/` | content blocks for editors, see [README](bricks/README.md) |
 | `templates/site/` | layout and page templates, see [README](templates/site/README.md) |
 | `frontend/` | Separate SCSS for templates, editables and emails with Vite, see [README](frontend/README.md) |
@@ -81,9 +82,13 @@ shows the value with `{{ .Controller.title }}`.
 **Bricks** are the content blocks for editors. They belong to your project, in
 [`bricks/`](bricks/README.md). Copy the ready-made ones or write your own.
 
-**Bundles** are optional. Run `go get github.com/TonkaGo/TonkaGoNewsletter@v1.202612.0`,
-register the bundle in `cmd/tonkago/main.go` and run `go mod tidy`.
-Review its configuration, permissions and migrations before starting.
+**Bundles** are optional. The [command line tool](https://github.com/TonkaGo/TonkaGoCore/blob/main/docs/project-tool.md)
+adds and removes them:
+
+```bash
+tonkago require shop newsletter
+bash scripts/update.sh
+```
 
 ## Upgrade
 
@@ -151,7 +156,7 @@ Run `bash scripts/quickstart.sh` for a fresh installation and
 `bash scripts/update.sh` for an existing one. Keep the generated `.env`
 private and back it up separately. The server uses `tg_runtime` and
 automatic migrations are disabled. The maintenance CLI uses the PostgreSQL
-owner connection for Core upgrades only. Starting Compose alone on a fresh
+owner connection for migrations only. Starting Compose alone on a fresh
 database skips role creation and migrations.
 
 The update script saves a database dump and files before migration.
@@ -159,10 +164,10 @@ A database dump does not include cluster login roles. When restoring to a
 new cluster, recreate the matching roles and restore the matching private
 configuration. Keep the pre-upgrade image available for rollback.
 
-This project migrates Core only. When adding a bundle that uses SQL,
-provision its own schema and runtime account, configure its host URL
-and add its explicit migration step before starting the web server.
-See the [Core guide](https://github.com/TonkaGo/TonkaGoCore/blob/main/docs/bundles.md#separate-sql-accounts).
+A bundle with its own tables gets a schema such as `tg_newsletter` and a login
+that reaches only this schema. `scripts/database.sh` creates both, runs the
+migrations and writes the address to `.env`. If you set the address yourself,
+the script leaves this bundle alone. See the [Core guide](https://github.com/TonkaGo/TonkaGoCore/blob/main/docs/bundles.md#separate-sql-accounts).
 
 ## Optional SMTP profiles
 
