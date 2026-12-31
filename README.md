@@ -81,7 +81,7 @@ the template `templates/site/documents/list.html`, named after the method, and
 shows the value with `{{ .Controller.title }}`.
 
 **Bricks** are the content blocks for editors. They belong to your project, in
-[`bricks/`](bricks/README.md). Copy the ready-made ones or write your own.
+[`bricks/`](bricks/README.md). Add ready-made ones or write your own.
 
 **Bundles** are optional. The [command line tool](https://github.com/TonkaGo/TonkaGoCore/blob/main/docs/project-tool.md)
 adds and removes them:

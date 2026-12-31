@@ -1,5 +1,7 @@
 
-## Unreleased
+## 2026.12.2
+
+Uses Core 2026.12.2 and Studio 2026.12.0.
 
 - Your own template functions have a place: `helpers/`. See [helpers](helpers/README.md).
 - Fewer files in the root folder: `inky/build.sh` is now `scripts/build-email.sh`, `public/` is gone, and the rules for contributions are in `.github/`.
