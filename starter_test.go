@@ -34,7 +34,7 @@ func TestStarterEndToEnd(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat("var/build/themes/site/emails/contact.inky.html"); err != nil {
-		t.Fatal("build the private theme tree first with sh scripts/build-email.sh")
+		t.Fatal("build the private theme tree first with bun run build:email in frontend/")
 	}
 	t.Setenv("TONKAGO_THEMES_DIR", "./var/build/themes")
 	t.Setenv("TONKAGO_BRICKS_DIR", bricksDir)

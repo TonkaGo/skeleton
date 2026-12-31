@@ -3,11 +3,23 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 umask 077
+# Tells the dashboard how large the backups are. The application gets only these
+# figures: the backups hold the whole database and stay invisible to it.
+measure_backups() {
+  local kilobytes=0 count=0
+  if [[ -d backups ]]; then
+    kilobytes=$(du -sk backups | cut -f1)
+    count=$(find backups -mindepth 1 -maxdepth 1 \( -type d -o -name '*.dump' \) | wc -l)
+  fi
+  printf '{"bytes":%d,"count":%d,"measured_at":"%s"}\n' "$((kilobytes * 1024))" "$count" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" |
+    docker compose exec -T tonkago sh -c 'umask 077; cat >/data/backups.json.tmp && mv /data/backups.json.tmp /data/backups.json'
+}
 case "${1:-}" in
  --dry-run) echo "Plan: validate Compose, build, show the maintenance page, pause app, back up files and database, migrate, install missing labels, restart, verify."
     if [[ -f .env ]];then docker compose config --quiet;fi
     exit 0 ;;
- --help|-h) echo "Usage: bash scripts/update.sh [--dry-run]"; exit 0 ;;
+ --measure-backups) measure_backups; exit 0 ;;
+ --help|-h) echo "Usage: bash scripts/update.sh [--dry-run | --measure-backups]"; exit 0 ;;
  "") ;;
  *) echo "Unknown option" >&2; exit 2 ;;
 esac
@@ -68,5 +80,5 @@ ready() {
 }
 ready
 trap - ERR
-bash scripts/backup-size.sh || echo "The dashboard shows no new size of the backups. The update itself is complete." >&2
+measure_backups || echo "The dashboard shows no new size of the backups. The update itself is complete." >&2
 echo "Update complete. Keep the private backup in $backup."

@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1.14
 # Foundation Inky v2.0.0-beta.11 runs only in the build stage.
 FROM scratch AS inky-amd64
 ADD --checksum=sha256:7a29d8a3893d8af4715d5eeda91cfbf53b8fcb7d921f109fb337ecf054503c10 https://github.com/foundation/inky/releases/download/v2.0.0-beta.11/inky-x86_64-unknown-linux-gnu.tar.gz /inky.tgz
@@ -26,19 +26,19 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/tonkago ./cmd/tonkago
 
 # The Core image brings the programs for images and videos.
-# scripts/upgrade.sh sets both versions from go.mod.
-FROM ghcr.io/tonkago/core:2026.12.3
+# "tonkago update" sets both versions from go.mod.
+# The server runs as user 10001. --chmod makes its files readable even when the
+# checkout has private permissions.
+FROM ghcr.io/tonkago/core:2026.12.4
 WORKDIR /app
-COPY --from=ghcr.io/tonkago/studio:2026.12.1 /dist ./admin-dist
-COPY --from=builder /out/tonkago /app/tonkago
-COPY --from=frontend-build /app/frontend/dist /app/frontend-dist
-COPY scripts/install-layout.sh scripts/entrypoint.sh /app/
-COPY --from=frontend-build /app/var/build/themes/ ./build/themes/
-COPY config ./config
-COPY bricks/ ./bricks/
+COPY --chmod=u=rwX,go=rX --from=ghcr.io/tonkago/studio:2026.12.1 /dist ./admin-dist
+COPY --chmod=u=rwX,go=rX --from=builder /out/tonkago /app/tonkago
+COPY --chmod=u=rwX,go=rX --from=frontend-build /app/frontend/dist /app/frontend-dist
+COPY --chmod=u=rwX,go=rX --from=frontend-build /app/var/build/themes/ ./build/themes/
+COPY --chmod=u=rwX,go=rX config ./config
+COPY --chmod=u=rwX,go=rX bricks/ ./bricks/
 
-ENV TONKAGO_BRICKS_DIR=/app/bricks \
+# The server copies the frontend to /data/static when it starts.
+ENV TONKAGO_FRONTEND_DIST_DIR=/app/frontend-dist \
+    TONKAGO_BRICKS_DIR=/app/bricks \
     TONKAGO_THEMES_DIR=/app/build/themes
-
-ENTRYPOINT ["/bin/sh", "/app/entrypoint.sh"]
-CMD ["serve"]

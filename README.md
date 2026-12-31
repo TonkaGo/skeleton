@@ -5,18 +5,8 @@ The starting point for a new project with
 then the code is yours: templates, controllers, configuration. The CMS itself
 stays a dependency that you update.
 
-[Create a page with Node, Vite, SCSS and JavaScript](docs/frontend.md)
-
-## Contact email
-
-Edit the [Contact source](templates/site/emails/contact.inky.html) and
-[SCSS](frontend/default/emails/contact.scss). Docker compiles Contact
-and Dispatch into a private runtime directory. Git holds only the sources.
-In Studio,
-choose the contact template on an email document and edit its heading
-and introduction. [Connect your form and add another template](docs/frontend.md#build-email-templates).
-
-![Contact email preview with sample form data](docs/images/contact-email.png)
+Guides are online at [docs.tonkago.com](https://docs.tonkago.com), for example
+[your first theme with SCSS and JavaScript](https://docs.tonkago.com/Core/frontend/).
 
 ## Install
 
@@ -50,7 +40,7 @@ before public use. The project builds on the images `ghcr.io/tonkago/core` and
 | `templates/site/` | layout and page templates, see [README](templates/site/README.md) |
 | `frontend/` | Separate SCSS for templates, editables and emails with Vite, see [README](frontend/README.md) |
 | `config/` | your own configuration files, for example workflows (`TONKAGO_WORKFLOWS_FILE`) |
-| `scripts/` | installation, upgrade, update, frontend build |
+| `scripts/` | `quickstart.sh` installs the project, `update.sh` makes a backup and puts your changes online. Both use `database.sh` |
 
 A new project starts with one layout and one default page. No sample
 controllers, customer data, cron jobs or bundles are registered. Keep
@@ -93,13 +83,14 @@ bash scripts/update.sh
 
 ## Upgrade
 
-One command finds the newest version, asks you, makes a backup and updates the
-site:
+One command of the
+[command line tool](https://github.com/TonkaGo/TonkaGoCore/blob/main/docs/project-tool.md)
+finds the newest version, asks you, makes a backup and updates the site:
 
 ```bash
-bash scripts/upgrade.sh           # everything
-bash scripts/upgrade.sh studio    # only the Studio
-bash scripts/upgrade.sh forms     # only one bundle
+tonkago update           # everything
+tonkago update studio    # only the Studio
+tonkago update forms     # only one bundle
 ```
 
 | Option | Effect |
@@ -108,7 +99,8 @@ bash scripts/upgrade.sh forms     # only one bundle
 | `--prepare` | changes and builds the project without touching the running site |
 | `--yes` | does not ask |
 
-You need Docker and Git on the server, but no Go. Core, Studio and each bundle
+You need Docker and Git on the server. The tool
+[installs without Go](https://github.com/TonkaGo/TonkaGoCore/blob/main/docs/project-tool.md) too. Core, Studio and each bundle
 have their own version in `go.mod`, where 2026.12.0 is written
 [as `v1.202612.0`](https://github.com/TonkaGo/TonkaGoCore/blob/main/docs/versions.md#versions-in-gomod). If a part needs a newer Core, the command
 raises it too and shows that before it asks. It then sets the images in the
@@ -124,7 +116,7 @@ first. In a project with your own Go code use `--prepare`, run
 ## Deploy your own changes
 
 After you changed templates or code, `bash scripts/update.sh` puts the current
-checkout online. `upgrade.sh` uses the same script. It
+checkout online. `tonkago update` uses the same script. It
 
 1. builds the image while the site is running,
 2. shows the [maintenance page](#maintenance-page) and stops the application,
@@ -134,7 +126,7 @@ checkout online. `upgrade.sh` uses the same script. It
 `--dry-run` only shows the plan. The script needs a single Compose host with
 Bash, flock, Docker Compose, tar and sha256sum. Keep a separate copy of `.env`
 and delete old backups yourself. The dashboard shows administrators how large they
-are. Run `bash scripts/backup-size.sh` after you deleted some. The application itself
+are. Run `bash scripts/update.sh --measure-backups` after you deleted some. The application itself
 cannot read the backups.
 
 If a migration fails, the site stays offline. Look at the logs, check
@@ -178,7 +170,7 @@ To enable profile selection, copy
 `config/mailer.example.yaml` to `config/mailer.yaml`. Adapt the site
 keys, provide both DSNs through the private server environment and rebuild.
 Grant profile access in Roles before sending. The example is inactive.
-See [mail configuration](https://tonkago.github.io/TonkaGoDocs/Core/emails/#named-transports).
+See [mail configuration](https://docs.tonkago.com/Core/emails/#named-transports).
 
 ### Limits and monitoring
 
@@ -195,3 +187,9 @@ Keep uploads and persistent application data in the project volume at `/data`.
 Temporary files in `/tmp` disappear on restart. Store application code in Git
 and rebuild the image to deploy changes. Keep the Docker socket and other
 projects' directories out of the container.
+
+## Contribute
+
+The [rules for contributions](https://github.com/TonkaGo/TonkaGoCore/blob/main/CONTRIBUTING.md)
+and the [trademark notice](https://github.com/TonkaGo/TonkaGoCore/blob/main/TRADEMARK.md)
+of the Core apply here too. They do not concern your own website.
