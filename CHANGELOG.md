@@ -1,7 +1,7 @@
 
-## v1.0.0-rc.15
+## 2026.12.0
 
-Uses Core v1.0.0-rc.15 and Studio v1.0.0-rc.6.
+First stable version. TonkaGo leaves the beta. Uses Core and Studio 2026.12.0. A brick with an error no longer takes the page down.
 
 - The project builds on the packages `ghcr.io/tonkago/core` and `ghcr.io/tonkago/studio`. The Studio is no longer built on your server.
 - Bricks are no longer downloaded during the build. They belong to the project, in `bricks/`.

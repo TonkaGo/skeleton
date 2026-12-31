@@ -81,7 +81,7 @@ shows the value with `{{ .Controller.title }}`.
 **Bricks** are the content blocks for editors. They belong to your project, in
 [`bricks/`](bricks/README.md). Copy the ready-made ones or write your own.
 
-**Bundles** are optional. Run `go get github.com/TonkaGo/TonkaGoNewsletter@v1.0.0-rc.2`,
+**Bundles** are optional. Run `go get github.com/TonkaGo/TonkaGoNewsletter@v1.202612.0`,
 register the bundle in `cmd/tonkago/main.go` and run `go mod tidy`.
 Review its configuration, permissions and migrations before starting.
 
@@ -103,7 +103,8 @@ bash scripts/upgrade.sh forms     # only one bundle
 | `--yes` | does not ask |
 
 You need Docker and Git on the server, but no Go. Core, Studio and each bundle
-have their own version in `go.mod`. If a part needs a newer Core, the command
+have their own version in `go.mod`, where 2026.12.0 is written
+[as `v1.202612.0`](https://github.com/TonkaGo/TonkaGoCore/blob/main/docs/versions.md#versions-in-gomod). If a part needs a newer Core, the command
 raises it too and shows that before it asks. It then sets the images in the
 `Dockerfile`, builds the project, checks that all versions fit together and
 commits the three files. Your templates and bricks stay as they are. If

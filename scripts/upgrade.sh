@@ -62,6 +62,10 @@ image=$(sed -nE 's/^FROM .*(golang:[^ ]+).*/\1/p' Dockerfile | sed -n 1p)
 versions() {
   sed -nE 's#^(require)?[[:space:]]*github\.com/TonkaGo/([^ ]+) (v[^ ]+).*#\2 \3#p' "$1"
 }
+# release: the version behind a Go tag, v1.202612.0 is 2026.12.0. Older tags stay.
+release() {
+  sed -E 's/\bv1\.(20[0-9]{2})0?([1-9][0-9]?)\.([0-9])/\1.\2.\3/g'
+}
 # The Studio is recorded through the module with its texts.
 module_of() {
   case $1 in
@@ -87,7 +91,7 @@ docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e GOTOOLCHAIN=auto -e GOWOR
 
 core=$(versions go.mod | sed -n 's#^TonkaGoCore ##p')
 studio=$(versions go.mod | sed -n 's#^TonkaGoStudio/translations ##p')
-sed -i -E "s#(ghcr\.io/tonkago/core:)[^ ]+#\1$core#; s#(ghcr\.io/tonkago/studio:)[^ ]+#\1$studio#" Dockerfile
+sed -i -E "s#(ghcr\.io/tonkago/core:)[^ ]+#\1$(release <<<"$core")#; s#(ghcr\.io/tonkago/studio:)[^ ]+#\1$(release <<<"$studio")#" Dockerfile
 # Projects that still build the Studio themselves use its commit.
 if grep -q '/TonkaGoStudio\.git#' Dockerfile; then
   sha=$(git ls-remote https://github.com/TonkaGo/TonkaGoStudio "refs/tags/$studio" "refs/tags/$studio^{}" |
@@ -102,8 +106,8 @@ if cmp -s go.mod "$saved/go.mod" && cmp -s Dockerfile "$saved/Dockerfile"; then
   echo "Nothing to update."
   exit 0
 fi
-versions "$saved/go.mod" | sort >"$saved/old"
-versions go.mod | sort >"$saved/new"
+versions "$saved/go.mod" | release | sort >"$saved/old"
+versions go.mod | release | sort >"$saved/new"
 join -a 2 -e new -o 0,1.2,2.2 "$saved/old" "$saved/new" |
   while read -r name old new; do if [[ $old != "$new" ]]; then echo "  ${name%/translations} $old -> $new"; fi; done
 cmp -s Dockerfile "$saved/Dockerfile" || echo "  Dockerfile: matching images"
