@@ -153,7 +153,7 @@ image. The running application reads `/app/build/themes`. The logical
 template name stays `site/emails/contact.inky.html` across builds. Existing
 email documents keep their selection.
 
-For local development without Docker run `sh inky/build.sh` from the
+For local development without Docker run `sh scripts/build-email.sh` from the
 project root with [Inky v2.0.0-beta.11](https://github.com/foundation/inky/releases/tag/v2.0.0-beta.11)
 on PATH or set `INKY_BIN` to its absolute path. Set
 `TONKAGO_THEMES_DIR=./var/build/themes` in the environment of the local

@@ -1,7 +1,7 @@
 # Contributing
 
 This repository is licensed under the **Apache License 2.0** (see
-[LICENSE](LICENSE)). It is open source: use, changes, redistribution and
+[LICENSE](../LICENSE)). It is open source: use, changes, redistribution and
 commercial distribution are allowed.
 
 Rights holder: **Manuel Kleinert (TonkaGo)**.

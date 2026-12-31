@@ -1,8 +1,6 @@
 .env
 var/*
 !var/.gitkeep
-public/*
-!public/.gitkeep
 cmd/tonkago/tonkago
 
 # DB-Dumps (scripts/quickstart.sh, backups)
